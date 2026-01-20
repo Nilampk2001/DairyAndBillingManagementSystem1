@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>कपात दर व्यवस्थापन</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        .form-container { max-width: 800px; margin: 20px auto; border: 1px solid #999; background: #f0f0f0; }
+        .header { background: #87CEEB; padding: 5px; text-align: center; font-weight: bold; border-bottom: 1px solid #999; }
+        .inner-box { border: 1px solid #ccc; padding: 15px; background: white; margin: 10px; }
+        label { font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div class="form-container shadow-sm">
+    <div class="header">कपात दर व्यवस्थापन</div>
+    
+    <form th:action="@{/kapat-rate/save}" th:object="${setting}" method="post">
+		    <!-- १. सर्वात महत्त्वाचे: ID hidden ठेवा -->
+		    <input type="hidden" th:field="*{id}">
+
+        <div class="inner-box">
+            <h6 class="text-muted border-bottom mb-3">कपातीची माहिती</h6>
+            
+            <div class="row mb-2">
+                <div class="col-md-6">
+                    <div class="row mb-2">
+                        <label class="col-5 text-end">दिनांक</label>
+                        <div class="col-7"><input type="date" th:field="*{dinank}" class="form-control form-control-sm"></div>
+                    </div>
+					<div class="row mb-2">
+					        <label class="col-5 text-end">ग्राहकाचा कोड नं</label>
+					        <div class="col-7">
+					            <select th:field="*{grahakCode}" id="gCode" class="form-select form-select-sm" required>
+					                <option value="">-- निवडा --</option>
+					                <option th:each="u : ${utpadaks}" th:value="${u.grahakCode}" th:text="${u.grahakCode}"></option>
+					            </select>
+					        </div>
+					    </div>
+                    <div class="row mb-2">
+                        <label class="col-5 text-end">कपात रेट</label>
+                        <div class="col-7"><input type="number" step="0.01" th:field="*{kapatRate}" class="form-control form-control-sm"></div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="row mb-2">
+                        <label class="col-5 text-end">कपात कोड नं</label>
+                        <div class="col-3"><input type="text" th:field="*{kapatCode}" class="form-control form-control-sm"></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-5 text-end">ग्राहकाचे नाव</label>
+                        <div class="col-7"><input type="text" id="gName" th:field="*{grahakName}" class="form-control form-control-sm" readonly></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-5 text-end">संस्था बोनस</label>
+                        <div class="col-7"><input type="number" step="0.01" th:field="*{sansthaBonus}" class="form-control form-control-sm"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center text-primary small mb-3">फक्त बोनससाठी कपात रेट ० ठेवा</div>
+
+            <div class="row justify-content-center mb-3">
+                <div class="col-auto">
+                    <input type="radio" th:field="*{filterType}" value="सर्व"> सर्व
+                    <input type="radio" th:field="*{filterType}" value="निवडक" class="ms-3"> निवडक
+                </div>
+                <div class="col-auto">
+                    <select th:field="*{groupType}" class="form-select form-select-sm">
+                        <option value="मुख्य">मुख्य</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row justify-content-center mb-3">
+                <div class="col-auto">
+                    <input type="checkbox" th:field="*{applyToAllCow}"> सर्व गाय सदस्यांना समान दर ठेवा
+                </div>
+                <div class="col-auto">
+                    <input type="checkbox" th:field="*{applyToAllBuffalo}"> सर्व म्हैस सदस्यांना समान दर ठेवा
+                </div>
+            </div>
+
+            <div class="text-center pt-3 border-top">
+                <button type="submit" class="btn btn-sm btn-outline-secondary border px-3"> जतन करा</button>
+				<a th:href="@{/kapat-rate/records}" class="btn btn-sm btn-outline-secondary border px-3"> नोंदी दाखवा</a>
+				<a th:href="@{/}" class="btn btn-sm btn-outline-secondary border px-3"> बाहेर पडा</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+	
+		document.getElementById('gCode').addEventListener('change', function() {
+		       let selectedCode = this.value;
+		       let nameField = document.getElementById('gName');
+
+		       console.log("Selected Code: " + selectedCode); // ब्राउझर कंसोलमध्ये चेक करण्यासाठी
+
+		       if (selectedCode) {
+		           // URL नीट तपासा: जर तुमचा API 'DepositController' मध्ये असेल तर '/deposit/api/customer/' असा पाथ द्या
+		           fetch('/deposit/api/customer/' + selectedCode)
+		               .then(response => {
+		                   if (!response.ok) throw new Error('Network response was not ok');
+		                   return response.json();
+		               })
+		               .then(data => {
+		                   console.log("Data received:", data);
+		                   if (data && data.name) {
+		                       nameField.value = data.name; // नाव सेट करणे
+		                   } else {
+		                       nameField.value = "नाव सापडले नाही";
+		                   }
+		               })
+		               .catch(err => {
+		                   console.error("Error fetching name:", err);
+		                   nameField.value = "";
+		               });
+		       } else {
+		           nameField.value = "";
+		       }
+		   });
+</script>
+</body>
+</html>

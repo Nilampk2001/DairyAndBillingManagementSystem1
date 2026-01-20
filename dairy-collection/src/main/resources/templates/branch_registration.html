@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="mr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>शाखा नाव नोंदणी</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #ffffff; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* विंडो फ्रेम - फिकट राखाडी (Faint Gray) बॅकग्राउंड */
+        .window-frame {
+            width: 700px; 
+            margin: 40px auto;
+            background-color: #f2f2f2; /* इमेजप्रमाणे फिकट राखाडी */
+            border: 2px solid #333;
+            box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        /* वरची निळी पट्टी */
+        .window-header {
+            background: linear-gradient(to right, #000080, #0a58ca); 
+            color: white;
+            padding: 4px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .win-btns { display: flex; gap: 4px; }
+        .btn-win { 
+            width: 24px; height: 18px; background: #e0e0e0; border: 1px solid #fff; 
+            border-right: 1px solid #444; border-bottom: 1px solid #444;
+            color: black; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            font-weight: bold;
+        }
+        .btn-win:hover { background: #ccc; }
+        .close-btn:hover { background: #ff0000 !important; color: white !important; }
+
+        /* टायटल बॉक्स - फिकट निळा बॅकग्राउंड */
+        .title-box-blue {
+            background-color: #cedef0; 
+            border: 1px solid #999;
+            margin: 8px 10px;
+            padding: 6px;
+            text-align: center;
+        }
+
+        .form-main-title {
+            color: #000000; 
+            font-weight: bold;
+            margin: 0;
+            font-size: 22px;
+        }
+
+        /* फॉर्मचा मुख्य भाग - फिकट राखाडी */
+        .content-area {
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            margin: 5px 10px;
+            background-color: #f2f2f2; 
+        }
+
+        .section-title {
+            color: #b91d1d;
+            font-weight: bold;
+            text-decoration: underline;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; 
+            gap: 10px;
+        }
+
+        .field-group { display: flex; align-items: center; margin-bottom: 6px; }
+        .field-group label { width: 120px; font-size: 13px; font-weight: bold; color: #000; }
+        
+        /* इनपुट बॉक्स पांढराच ठेवला आहे जेणेकरून तो ठळक दिसेल */
+        .field-group input {
+            flex: 1; padding: 3px 6px; border: 1px solid #999; 
+            background: #ffffff; font-size: 13px; outline: none;
+        }
+
+        /* बटण सेक्शन */
+        .button-bar {
+            display: flex; justify-content: center; gap: 6px;
+            padding: 15px 0; border-top: 1px solid #ccc;
+        }
+
+        .btn-action {
+            background: #e9ecef; border: 1px solid #adb5bd;
+            padding: 5px 12px; font-weight: bold; font-size: 13px;
+            cursor: pointer; border-radius: 3px;
+        }
+        .btn-action:hover { background: #dee2e6; }
+
+        .status-bar {
+            background: #e9ecef; border-top: 1px solid #ccc;
+            padding: 3px 12px; font-size: 11px; color: #333; font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="window-frame" id="mainBranchWindow">
+    <!-- १. विंडो हेडर -->
+    <div class="window-header">
+        <span>Branch Registration Form - DOS</span>
+        <div class="win-btns">
+            <button type="button" class="btn-win" onclick="minimizeWindow()">_</button>
+            <button type="button" class="btn-win" onclick="maximizeWindow()">□</button>
+            <button type="button" class="btn-win close-btn" onclick="closeWindow()">X</button>
+        </div>
+    </div>
+
+    <!-- विंडो कंटेंट -->
+    <div id="windowContent">
+        <div class="title-box-blue">
+            <h1 class="form-main-title">शाखा नोंदणी</h1>
+        </div>
+
+        <div class="content-area">
+            <div class="section-title">शाखेची माहिती</div>
+
+            <form th:action="${branch.id != null} ? @{/branch/update/{id}(id=${branch.id})} : @{/branch}" 
+                  th:object="${branch}" method="post">
+                
+                <input type="hidden" th:field="*{id}">
+
+                <div class="form-grid">
+                    <div class="field-group">
+                        <label>दिनांक:</label>
+                        <input type="date" th:field="*{date}" required>
+                    </div>
+                    <div class="field-group">
+                        <label>शाखा कोड:</label>
+                        <input type="text" th:field="*{branchCode}" required>
+                    </div>
+
+                    <div class="field-group" style="grid-column: span 2;">
+                        <label>स्वागत नोट:</label>
+                        <input type="text" placeholder="येथे टाईप करा...">
+                    </div>
+
+                    <div class="field-group" style="grid-column: span 2;">
+                        <label>शाखेचे नाव:</label>
+                        <input type="text" th:field="*{branchName}" required>
+                    </div>
+
+                    <div class="field-group" style="grid-column: span 2;">
+                        <label>पत्ता:</label>
+                        <input type="text" th:field="*{address}" required>
+                    </div>
+
+                    <div class="field-group">
+                        <label>फोन नं:</label>
+                        <input type="text">
+                    </div>
+                    <div class="field-group">
+                        <label>मोबाईल:</label>
+                        <input type="text" th:field="*{mobile}" required>
+                    </div>
+
+                    <div class="field-group">
+                        <label>CST No:</label>
+                        <input type="text" th:field="*{cstNo}">
+                    </div>
+                    <div class="field-group">
+                        <label>GST No:</label>
+                        <input type="text" th:field="*{gstNo}">
+                    </div>
+
+                    <div class="field-group">
+                        <label>जिल्हा:</label>
+                        <input type="text" th:field="*{district}">
+                    </div>
+                    <div class="field-group">
+                        <label>तालुका:</label>
+                        <input type="text" th:field="*{taluka}">
+                    </div>
+
+                    <div class="field-group">
+                        <label>पिन कोड:</label>
+                        <input type="text" th:field="*{pincode}">
+                    </div>
+                    <div class="field-group">
+                        <label>गाव:</label>
+                        <input type="text" th:field="*{village}">
+                    </div>
+                </div>
+
+                <div class="button-bar">
+                    <button type="submit" class="btn-action">१ जतन</button>
+                    <button type="reset" class="btn-action">२ पुसून</button>
+                    <button type="button" class="btn-action" onclick="window.location.href='/branch/list'">३ बदल</button>
+                    <button type="button" class="btn-action" onclick="window.location.href='/branch/list'">४ नोंदी</button>
+                    <button type="button" class="btn-action" onclick="closeWindow()">५ बाहेर</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="status-bar">
+            स्थिती : माहिती भरून 'जतन करा' बटण दाबा.
+        </div>
+    </div>
+</div>
+
+<script>
+    function closeWindow() {
+        if(confirm("तुम्हाला हे पेज बंद करायचे आहे का?")) {
+            window.location.href = "/"; 
+        }
+    }
+
+    function minimizeWindow() {
+        const content = document.getElementById('windowContent');
+        content.style.display = (content.style.display === "none") ? "block" : "none";
+    }
+
+    function maximizeWindow() {
+        const win = document.getElementById('mainBranchWindow');
+        if (win.style.width === "100%") {
+            win.style.width = "700px"; 
+            win.style.margin = "40px auto";
+        } else {
+            win.style.width = "100%";
+            win.style.margin = "0";
+            win.style.maxWidth = "100%";
+        }
+    }
+</script>
+
+</body>
+</html>

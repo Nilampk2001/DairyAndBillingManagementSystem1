@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Noto Sans Devanagari", Arial, sans-serif;
+	  background: url('/images1/cow1.jpg') no-repeat center center fixed;
+      background-size: cover;
+    }
+    .navbar {
+      background-color: #0077b6;
+      overflow: hidden;
+    }
+    .navbar a {
+      float: left;
+      font-size: 16px;
+      color: white;
+      text-align: center;
+      padding: 14px 20px;
+      text-decoration: none;
+    }
+    .dropdown {
+      float: left;
+      overflow: hidden;
+    }
+    .dropdown .dropbtn {
+      font-size: 16px;  
+      border: none;
+      outline: none;
+      color: white;
+      padding: 14px 20px;
+      background-color: inherit;
+      font-family: inherit;
+      margin: 0;
+      cursor: pointer;
+    }
+    .navbar a:hover, .dropdown:hover .dropbtn {
+      background-color: #005f73;
+    }
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      background-color: white;
+      min-width: 220px;
+      box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
+      z-index: 1;
+    }
+    .dropdown-content a {
+      float: none;
+      color: black;
+	    padding: 4px 10px;   /* कमी padding */
+	    text-decoration: none;
+	    display: block;
+	    text-align: left;
+	    font-size: 13px;     /* थोडा लहान font */
+	    line-height: 1.3;   /* जवळ जवळ */
+	    white-space: nowrap;
+    }
+    .dropdown-content a:hover {
+      background-color: #ddd;
+    }
+    .dropdown:hover .dropdown-content {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="navbar">
+    <div class="dropdown">
+      <button class="dropbtn">मास्टर नोंदणी ▼</button>
+      <div class="dropdown-content">
+        <a href="/branch">शाखा नाव नोंदणी</a>
+        <a href="/department">विभाग नाव नोंदणी</a>
+		<a href="/utpadak-form">दूध उत्पादक नोंदणी</a>
+
+        <a href="/supplier-form">दूध वितरण नोंदणी</a>
+        <a href="/supplier-ui">दूध उत्पादक नोंदणी अहवाल</a>
+        <a href="/MilkDistribution-ui">दूध वितरण नोंदणी अहवाल</a>
+      </div>
+    </div> 
+	<div class="navbar">
+	    <div class="dropdown">
+	      <button class="dropbtn">दूध संकलन ▼</button>
+	      <div class="dropdown-content">
+	        <a href="/milk/form">दूध संकलन</a>
+			<a href="/milk-collection/entry">एकत्रित दूध संकलन</a>
+
+			
+	        <a href="/department">बिलाचा एस.एम.एस पाठवा</a>
+			<a href="/utpadak-form">एस.एम.एस पाठवा</a>
+
+	        <a href="/machine-import">मशीनमधून संकलन आयात करा</a>
+	        <a href="/payment/generate">पगारपत्रक तयार करा</a>
+	        <a href="/MilkDistribution-ui">पगारपत्रक हटवा</a>
+			<a href="/supplier-form">एस.एम.एस balance check</a>
+	        <a href="/supplier-ui">दूध संकलन तारीखनुसार</a>
+		    <a href="/MilkDistribution-ui">दूध संकलन सदस्यनुसार</a>
+			<a href="/branch">डेअरी नोंदवही</a>
+			<a href="/milk-salary-report">पेमेंट बिल</a>
+			<a href="/department">पेमेंट नोंदवही</a>
+			<a href="/utpadak-form">बँक यादी मराठी</a>
+			<a href="/branch">बँक यादी इंग्रजी</a>
+			<a href="/department">मागील बिले अहवाल</a>
+			<a href="/utpadak-form">उत्पादक खाते अहवाल</a>
+			<a href="/branch">संघ निर्यात</a>
+			<a href="/department">अनुदान</a>
+			<a href="/utpadak-form">दैनिक अहवाल</a>
+	      </div>
+	    </div> 
+	
+	
+	   <a href="/delivery">दूध वितरण</a>
+	   
+	   <div class="dropdown">
+	   	     <button class="dropbtn">खाद्य खरेदी ▼</button>
+	   	     <div class="dropdown-content">
+	   	       <a href="/milk-rate">खाद्य विक्रेता नोंदणी</a>
+	   	       <a href="/feed/registration">खाद्य नाव नोंदणी</a>
+	   	       <a href="/milk-rate-update">खाद्य संकलन</a>
+	   	       <a href="/milk-rate-copy">खाद्य संकलन जमा</a>
+	   	       <a href="/milk-rate-billing">पशुखाद्य साठा</a>
+	   	       <a href="/union-rate">खाद्य खरेदी अहवाल</a>
+	   	       <a href="/union-rate-stagewise">विक्रेता खाते अहवाल</a>
+	   	       
+	   	     </div>
+	   	   </div>
+	   
+	   
+	   <div class="dropdown">
+	   	   	     <button class="dropbtn">खाद्य विक्री ▼</button>
+	   	   	     <div class="dropdown-content">
+	   	   	       <a href="/milk-rate">खाद्य ग्राहक नोंदणी</a>
+	   	   	       <a href="/feed/registration">खाद्याचे एस.एम.एस.पाठवा</a>
+	   	   	       <a href="/sale-form">खाद्य वितरण</a>
+	   	   	       <a href="/deposit/new">खाद्य वितरण जमा</a>
+	   	   	       <a href="/milk-rate-billing">खाद्य विक्री अहवाल</a>
+	   	   	       <a href="/union-rate">पशुखाद्य खाते अहवाल (वैयक्तिक)</a>
+	   	   	       <a href="/union-rate-stagewise">रोजकीर्द</a>
+				   <a href="/milk-rate-copy">खाद्य जमा</a>
+				   	   	   	       <a href="/milk-rate-billing">येणे बाकी (एकत्रित)</a>
+				   	   	   	       <a href="/union-rate">गाडीबरोबर पाठवायची खाद्य लीस्ट</a>
+				   	   	   	       <a href="/union-rate-stagewise">थकबाकीदार लीस्ट</a>
+	   	   	       
+	   	   	     </div>
+	   	   	   </div>
+	   
+	   <div class="dropdown">
+	   	   	     <button class="dropbtn">उचल खाते ▼</button>
+	   	   	     <div class="dropdown-content">
+	   	   	       <a href="/debit/new">उचल नावे टाका</a>
+	   	   	       <a href="/feed/registration">उचल जमा करा</a>
+	   	   	       <a href="/milk-rate-update">उचल अहवाल</a>
+	   	   	       <a href="/milk-rate-copy">एकत्रीत उचल अहवाल</a>
+	   	   	       
+	   	   	       
+	   	   	     </div>
+	   	   	   </div>
+	   
+	   <a href="/transport">वाहतूक</a>
+	   <a href="/expenses">इतर खर्च</a>
+	   
+	  <!--<a href="/rate-setup">दर व्यवस्थापन</a>-->
+	   <div class="dropdown">
+	     <button class="dropbtn">दर व्यवस्थापन ▼</button>
+	     <div class="dropdown-content">
+	       <a href="/milk-rate">दूध संकलन दरपत्रक</a>
+	       <a href="/ratechart/form">संकलन दरपत्रक टप्प्यानुसार</a>
+	       <a href="/milk-rate-update">दरपत्रक कमी जास्त करा</a>
+	       <a href="/milk-rate-copy">दरपत्रक कॉपी करा</a>
+	       <a href="/milk-rate-billing">दूध संकलन दरपत्रकानुसार आकारणी</a>
+	       <a href="/union-rate">संघ वितरण दरपत्रक</a>
+	       <a href="/union-rate-stagewise">संघ वितरण दरपत्रक टप्प्यानुसार</a>
+	       <a href="/excel-import">एक्सेल इम्पोर्ट</a>
+		   <a href="/ratechart/report" class="btn btn-primary">दूध संकलन दरपत्रक अहवाल</a>
+
+	       <a href="/union-rate-report">संघ वितरण दरपत्रक अहवाल</a>
+	     </div>
+	   </div>
+
+	   
+	   <div class="dropdown">
+	   	     <button class="dropbtn">कपात व बोनस ▼</button>
+	   	     <div class="dropdown-content">
+	   	       <a href="/kapat-rate/new">व्यवस्थापन</a>
+	   	       <a href="/ratechart/form">बील तडजोड</a>
+	   	       <a href="/milk-rate-update">दूध व स्टेशनरी कपात</a>
+	   	       <a href="/milk-rate-copy">ठेव कपात आकारणी</a>
+	   	       <a href="/milk-rate-billing">ठेवीतून कपात जमा करा</a>
+	   	       <a href="/union-rate">पशुखाद्य व उचल कपात आकारणी सेट करा</a>
+	   	       <a href="/union-rate-stagewise">कमीशन सेट करा</a>
+	   	       <a href="/excel-import">सबसीडी</a>
+	   		   <a href="/ratechart/report" class="btn btn-primary">कमीत कमी पगार</a>
+
+	   	       <a href="/union-rate-report">सर्विस टीकीट</a>
+			   <a href="/milk-rate-update">संपर्क</a>
+			   	   	       <a href="/milk-rate-copy">एकत्रीत कपात अहवाल</a>
+			   	   	       <a href="/milk-rate-billing">ठेव कपात अहवाल</a>
+			   	   	       <a href="/union-rate">कमीशन अहवाल</a>
+			   	   	       <a href="/union-rate-stagewise">स्टेशनरी कपात अहवाल</a>
+			   	   	       <a href="/excel-import">दुध कपात अहवाल</a>
+	   	     </div>
+	   	   </div>
+	   
+	   <a href="/logout">बाहेर पडा</a>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="mr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>उत्पादक नोंदी</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <style>
+        body { background: #f0f4f8; font-family: 'Mukta', sans-serif; }
+        
+        .main-container {
+            max-width: 1200px; /* विड्थ मर्यादित केली */
+            margin: 20px auto;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h5 { color: #003f91; font-weight: 700; margin-bottom: 15px; }
+
+        /* टेबल कॉम्पॅक्ट करण्यासाठी */
+        .table-responsive {
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+        }
+
+        .table {
+            font-size: 12px; /* फॉन्ट लहान केला */
+            margin-bottom: 0;
+            white-space: nowrap; /* मजकूर एका ओळीत ठेवण्यासाठी */
+        }
+
+        .table thead th {
+            background: #e1ecf7;
+            color: #003f91;
+            padding: 6px 8px; /* पॅडिंग कमी केले */
+            border-bottom: 2px solid #003f91;
+            text-align: center;
+        }
+
+        .table tbody td {
+            padding: 4px 8px; /* पॅडिंग कमी केले */
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        .btn-xs {
+            padding: 2px 6px;
+            font-size: 11px;
+            border-radius: 3px;
+        }
+
+        .footer-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="main-container">
+
+        <h5 class="text-center"><i class="fas fa-list-alt me-2"></i>दूध उत्पादक नोंदी यादी</h5>
+
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered table-hover table-striped">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>दिनांक</th>
+                    <th>विभाग</th>
+                    <th>कोड</th>
+                    <th>प्रकार</th>
+                    <th>उत्पादकाचे नाव</th>
+                    <th>इंग्रजी नाव</th>
+                    <th>पत्ता</th>
+                    <th>गाव</th>
+                    <th>तालुका</th>
+                    <th>जिल्हा</th>
+                    <th>क्र.</th>
+                    <th>दर</th>
+                    <th>बँक</th>
+                    <th>IFSC</th>
+                    <th>खाते नं.</th>
+                    <th>शाखा</th>
+                    <th>क्रिया</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="u : ${list}">
+                    <td th:text="${u.id}"></td>
+                    <td th:text="${u.dinank}"></td>
+                    <td th:text="${u.vibhag}"></td>
+                    <td th:text="${u.grahakCode}"></td>
+                    <td th:text="${u.dudhPrakar}"></td>
+                    <td th:text="${u.nav}" class="fw-bold"></td>
+                    <td th:text="${u.englishNav}"></td>
+                    <td th:text="${u.patta}"></td>
+                    <td th:text="${u.gav}"></td>
+                    <td th:text="${u.taluka}"></td>
+                    <td th:text="${u.jilha}"></td>
+                    <td th:text="${u.utpadakNo}"></td>
+                    <td th:text="${u.fixDar}"></td>
+                    <td th:text="${u.bankName}"></td>
+                    <td th:text="${u.ifsc}"></td>
+                    <td th:text="${u.accountNo}"></td>
+                    <td th:text="${u.branch}"></td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a th:href="@{/utpadak/edit/{id}(id=${u.id})}" 
+                               class="btn btn-xs btn-warning">बदल</a>
+                            <a th:href="@{'/utpadak/delete/' + ${u.id}}" 
+                               onclick="return confirm('हटवायचे?')" 
+                               class="btn btn-xs btn-danger">हटवा</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer-actions">
+            <span class="text-muted small">एकूण नोंदी: <span th:text="${#lists.size(list)}">0</span></span>
+            <div>
+                <a href="/utpadak-form" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus me-1"></i> नवीन नोंद
+                </a>
+                <a href="/" class="btn btn-sm btn-danger ms-1">
+                    <i class="fas fa-sign-out-alt"></i> बाहेर
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

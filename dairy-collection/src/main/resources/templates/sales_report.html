@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>नोंदी दाखवा - रिपोर्ट</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body { background-color: #e9ecef; font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; }
+        .report-container { max-width: 950px; margin: 10px auto; background: #fff; border: 1px solid #0056b3; }
+        .erp-header { background: linear-gradient(180deg, #d1e7ff, #bbd9fb); padding: 5px; text-align: center; font-weight: bold; border-bottom: 1px solid #0056b3; color: #003366; }
+        .filter-bar { background: #f8f9fa; padding: 8px; border-bottom: 1px solid #ccc; display: flex; align-items: center; justify-content: center; gap: 15px; }
+        .filter-bar label { font-weight: bold; }
+        .form-control-sm { height: 26px; font-size: 11px; width: 130px; display: inline-block; }
+        .table-wrap { height: 350px; overflow-y: auto; border: 1px solid #ccc; margin: 10px; background: #fff; }
+        .table thead { position: sticky; top: 0; background: #0056b3; color: white; text-align: center; }
+        .table td, .table th { padding: 4px 8px !important; border: 1px solid #dee2e6; vertical-align: middle; }
+        .selected-row { background-color: #cfe2ff !important; }
+        .report-footer { background: #eee; padding: 8px; border-top: 1px solid #ccc; display: flex; justify-content: center; gap: 10px; }
+        .btn-erp { padding: 3px 12px; font-size: 11px; border: 1px solid #999; background: #f8f9fa; border-radius: 2px; font-weight: bold; }
+        .btn-erp:hover { background: #e2e2e2; }
+		@media print {
+		    /* फिल्टर बार, फुटर बटणे आणि हेडर प्रिंटमध्ये दिसू नयेत */
+		    .filter-bar, .report-footer, .erp-header, .btn-erp, .btn {
+		        display: none !important;
+		    }
+		    
+		    /* कंटेनरची बॉर्डर काढा आणि पूर्ण रुंदी वापरा */
+		    .report-container {
+		        border: none !important;
+		        box-shadow: none !important;
+		        width: 100% !important;
+		        max-width: 100% !important;
+		        margin: 0 !important;
+		    }
+
+		    /* टेबलचा स्क्रोल बार काढून पूर्ण टेबल दाखवा */
+		    .table-wrap {
+		        height: auto !important;
+		        overflow: visible !important;
+		        border: none !important;
+		    }
+
+		    /* प्रिंटमध्ये अक्षरे काळी आणि स्पष्ट दिसण्यासाठी */
+		    body {
+		        background-color: white !important;
+		        font-size: 14px;
+		    }
+		    
+		    table {
+		        width: 100% !important;
+		        border-collapse: collapse;
+		    }
+		}
+    </style>
+</head>
+<body>
+
+<div class="report-container">
+    <div class="erp-header">नोंदी दाखवा</div>
+
+    <!-- फिल्टर विभाग -->
+    <div class="filter-bar">
+        <div><label>पासुन :</label> <input type="date" id="fromDate" class="form-control form-control-sm"></div>
+        <div><label>पर्यंत :</label> <input type="date" id="toDate" class="form-control form-control-sm"></div>
+        <button type="button" id="btnShow" class="btn btn-erp px-3">नोंदी दाखवा</button>
+    </div>
+
+    <!-- रिपोर्ट टेबल -->
+    <div class="table-wrap">
+        <table class="table table-sm table-bordered mb-0">
+            <thead>
+                <tr>
+                    <th width="10%">पावती क्र</th>
+                    <th width="10%">कोड नं</th>
+                    <th width="25%">ग्राहकाचे नाव</th>
+                    <th width="12%">दिनांक</th>
+                    <th width="10%">भाडे</th>
+                    <th width="10%">जमा</th>
+                    <th width="10%">रक्कम</th>
+                    <th width="13%">ॲक्शन</th>
+                </tr>
+            </thead>
+            <tbody id="reportData">
+                <!-- सुरुवातीला Thymeleaf द्वारे येणारा डेटा -->
+                <tr th:each="s : ${sales}" th:onclick="'selectRow(this, ' + ${s.id} + ')'">
+                    <td class="text-center" th:text="${s.pavatiNo}"></td>
+                    <td class="text-center" th:text="${s.grahakCode}"></td>
+                    <td th:text="${s.grahakName}"></td>
+                    <td class="text-center" th:text="${s.date}"></td>
+                    <td class="text-end" th:text="${s.extraCharges}"></td>
+                    <td class="text-end" th:text="${s.cashReceived}"></td>
+                    <td class="text-end fw-bold" th:text="${s.totalAmount}"></td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-primary py-0" th:onclick="'editRecord(' + ${s.id} + ')'">Edit</button>
+                        <button class="btn btn-sm btn-danger py-0" th:onclick="'deleteRecord(' + ${s.id} + ')'">Delete</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- फुटर बटणे -->
+    <div class="report-footer">
+<button class="btn btn-erp" onclick="printReport()">प्रिंट</button>
+        <button class="btn btn-erp" onclick="location.href='/sale-form'"> नविन नोंद करा</button>
+        <button class="btn btn-erp" onclick="deleteSelected()"> पुसून टाका</button>
+        <button class="btn btn-erp" onclick="goHome()"> बंद करा</button>
+        <button class="btn btn-erp" onclick="goHome()">बाहेर पडा</button>
+    </div>
+</div>
+
+<script>
+    let selectedId = null;
+
+    // ओळ सिलेक्ट करण्याचे लॉजिक
+    function selectRow(row, id) {
+        $(row).addClass('selected-row').siblings().removeClass('selected-row');
+        selectedId = id;
+    }
+
+	// १. एडिट फंक्शन
+	function editRecord(id) {
+	    if(!id) { alert("ID सापडला नाही!"); return; }
+	    location.href = '/edit-sale/' + id;
+	}
+
+	// २. डिलीट फंक्शन
+	function deleteRecord(id) {
+	    if(!id) { alert("कृपया आधी एक नोंद निवडा!"); return; }
+	    
+	    if(confirm("तुम्हाला खात्री आहे की ही नोंद पुसून टाकायची आहे?")) {
+	        $.ajax({
+	            url: '/api/delete-sale/' + id,
+	            type: 'DELETE', // RequestMethod DELETE हवा
+	            success: function() {
+	                alert("नोंद यशस्वीरित्या पुसून टाकली!");
+	                location.reload();
+	            },
+	            error: function(xhr) { 
+	                alert("त्रुटी आली! सर्वर रिस्पॉन्स: " + xhr.status); 
+	            }
+	        });
+	    }
+	}
+
+    // फुटर मधील 'पुसून टाका' साठी
+    function deleteSelected() {
+        deleteRecord(selectedId);
+    }
+
+    function goHome() {
+        location.href = '/sale-form'; // किंवा तुमचा डॅशबोर्ड पाथ
+    }
+
+    $(document).ready(function() {
+        // आजची तारीख सेट करणे
+        let today = new Date().toISOString().split('T')[0];
+        $('#fromDate, #toDate').val(today);
+
+        // 'नोंदी दाखवा' AJAX लॉजिक
+        $('#btnShow').click(function() {
+            let from = $('#fromDate').val();
+            let to = $('#toDate').val();
+
+            $.get('/api/get-report', { fromDate: from, toDate: to }, function(data) {
+                let rows = '';
+                if(!data || data.length === 0) {
+                    rows = '<tr><td colspan="8" class="text-center">माहिती उपलब्ध नाही.</td></tr>';
+                } else {
+                    data.forEach(s => {
+                        rows += `<tr onclick="selectRow(this, ${s.id})">
+                            <td class="text-center">${s.pavatiNo}</td>
+                            <td class="text-center">${s.grahakCode}</td>
+                            <td>${s.grahakName}</td>
+                            <td class="text-center">${s.date}</td>
+                            <td class="text-end">${s.extraCharges}</td>
+                            <td class="text-end">${s.cashReceived}</td>
+                            <td class="text-end fw-bold">${s.totalAmount}</td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-primary py-0" onclick="editRecord(${s.id})">Edit</button>
+                                <button class="btn btn-sm btn-danger py-0" onclick="deleteRecord(${s.id})">Delete</button>
+                            </td>
+                        </tr>`;
+                    });
+                }
+                $('#reportData').html(rows);
+            });
+        });
+    });
+	
+	
+	function printReport() {
+	    // प्रिंट करण्यापूर्वी पेजचे शीर्षक तात्पुरते बदलू शकता
+	    let originalTitle = document.title;
+	    document.title = "विक्री रिपोर्ट - " + $('#fromDate').val() + " ते " + $('#toDate').val();
+	    
+	    window.print();
+	    
+	    // प्रिंटनंतर पुन्हा जुने शीर्षक सेट करा
+	    document.title = originalTitle;
+	}
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>नोंदी दाखवा - खाद्य वितरण जमा</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        .record-container { max-width: 900px; margin: 20px auto; border: 1px solid #ccc; background: white; }
+        .header-blue { background-color: #f0f8ff; padding: 5px; border-bottom: 1px solid #ccc; font-weight: bold; }
+        .table-area { height: 300px; overflow-y: auto; border: 1px solid #aaa; margin: 10px; }
+        .table thead th { background-color: #f8f9fa; position: sticky; top: 0; font-size: 0.9rem; }
+        .table td { font-size: 0.85rem; padding: 4px; }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="record-container shadow-sm">
+    <div class="header-blue text-center">नोंदी दाखवा</div>
+
+    <!-- सर्च बार (तारखेनुसार) -->
+    <div class="p-3 border-bottom">
+        <form th:action="@{/deposit/search-records}" method="post" class="row gx-2 align-items-center justify-content-center">
+            <div class="col-auto">पासुन:</div>
+            <div class="col-auto">
+                <input type="date" name="fromDate" th:value="${fromDate}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-auto">पर्यंत:</div>
+            <div class="col-auto">
+                <input type="date" name="toDate" th:value="${toDate}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-light btn-sm border">नोंदी दाखवा</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- टेबल एरिया -->
+    <div class="table-area">
+        <table class="table table-bordered table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>पावती क्र</th>
+                    <th>दिनांक</th>
+                    <th>खातेदार कोड</th>
+                    <th>खातेदार नाव</th>
+                    <th>रक्कम</th>
+                    <th>व्यवहाराचा प्रकार</th>
+                    <th>तपशील</th>
+					<th>क्रिया (Action)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="d : ${deposits}">
+                    <td th:text="${d.pavatiNo}"></td>
+                    <td th:text="${d.date}"></td>
+                    <td th:text="${d.grahakCode}"></td>
+                    <td th:text="${d.grahakName}"></td>
+                    <td th:text="${d.amount}"></td>
+                    <td>जमा (क्रेडीट)</td> <!-- व्यवहाराचा प्रकार -->
+                    <td th:text="${d.details}"></td>
+					<td>
+					                    <!-- Edit बटण -->
+<a th:href="@{/deposit/edit/{id}(id=${d.id})}">सुधारणा</a>`					                    <!-- Delete बटण (Confirm Alert सह) -->
+					                    <a th:href="@{/deposit/delete/{id}(id=${d.id})}" 
+					                       class="btn btn-danger btn-sm" 
+					                       onclick="return confirm('तुम्हाला खात्री आहे का? ही नोंद कायमची डिलीट होईल.')">काढून टाका</a>
+					                </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(deposits)}">
+                    <td colspan="7" class="text-center text-muted">या तारखेमध्ये नोंदी नाहीत.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- बटणे -->
+    <div class="p-3 text-center border-top">
+		<a th:href="@{/deposit/new}" class="btn btn-outline-secondary btn-sm border px-3"> नवीन नोंद करा</a>
+        
+		<a href="/" class="btn btn-outline-secondary btn-sm border px-3"> बाहेर पडा</a>
+    </div>
+</div>
+
+</body>
+</html>

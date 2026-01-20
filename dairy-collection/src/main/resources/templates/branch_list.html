@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="mr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>शाखा यादी | Dairy Management</title>
+    <!-- Bootstrap 5 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Mukta', sans-serif; padding: 20px; }
+        .list-container {
+            background: white; padding: 25px; border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        .header-flex {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 15px;
+        }
+        .table thead { background-color: #1a2a6c; color: white; }
+        .btn-action { padding: 4px 8px; font-size: 14px; margin: 0 2px; }
+        .btn-add { background: #28a745; color: white; border-radius: 8px; padding: 8px 15px; text-decoration: none; }
+        .btn-add:hover { background: #218838; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="list-container">
+        <div class="header-flex">
+            <h3><i class="fas fa-list-ul me-2"></i> सर्व नोंदणीकृत शाखा</h3>
+            <a th:href="@{/branch}" class="btn-add">
+                <i class="fas fa-plus-circle"></i> नवीन शाखा जोडा
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>दिनांक</th>
+                        <th>शाखा कोड</th>
+                        <th>शाखेचे नाव</th>
+                        <th>गाव</th>
+                        <th>मोबाईल</th>
+                        <th>GST No.</th>
+                        <th>कृती (Actions)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- जर यादी रिकामी नसेल तरच दाखवा -->
+                    <tr th:each="b : ${branches}">
+                        <td th:text="${b.id}">1</td>
+                        <td th:text="${b.date}">2023-01-01</td>
+                        <td th:text="${b.branchCode}">BR001</td>
+                        <td th:text="${b.branchName}">शाखा नाव</td>
+                        <td th:text="${b.village}">गाव</td>
+                        <td th:text="${b.mobile}">98XXXXXXXX</td>
+                        <td th:text="${b.gstNo}">GST123</td>
+                        <td>
+                            <a th:href="@{/branch/edit/{id}(id=${b.id})}" class="btn btn-primary btn-action">
+                                <i class="fas fa-edit"></i> बदला
+                            </a>
+                            <a th:href="@{/branch/delete/{id}(id=${b.id})}" 
+                               class="btn btn-danger btn-action" 
+                               onclick="return confirm('तुम्हाला खात्री आहे की तुम्ही ही नोंद हटवू इच्छिता?')">
+                                <i class="fas fa-trash"></i> हटवा
+                            </a>
+                        </td>
+                    </tr>
+                    <!-- जर डेटा नसेल तर संदेश दाखवा -->
+                    <tr th:if="${#lists.isEmpty(branches)}">
+                        <td colspan="8" class="text-center text-muted">कोणतीही नोंद सापडली नाही.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="mt-3 text-center">
+            <a href="/" class="btn btn-secondary">
+                <i class="fas fa-home"></i> मुख्यपृष्ठावर जा
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

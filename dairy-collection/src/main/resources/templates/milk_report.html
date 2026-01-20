@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>दूध संकलन अहवाल</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; }
+        /* Header मध्ये बॅक बटणसाठी स्टाईल */
+        .header { background: #d32f2f; color: white; padding: 15px; text-align: center; font-size: 22px; position: relative; }
+        .back-link { position: absolute; left: 20px; top: 20px; color: white; text-decoration: none; font-size: 16px; border: 1px solid white; padding: 5px 10px; border-radius: 4px; }
+        .back-link:hover { background: white; color: #d32f2f; }
+        
+        .search-box { background: #fff; padding: 20px; margin: 10px; border-radius: 5px; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
+        table { width: 98%; margin: 10px auto; border-collapse: collapse; background: #fff; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background-color: #f2f2f2; color: #333; }
+        tr:nth-child(even) { background-color: #fafafa; }
+        .total-row { font-weight: bold; background-color: #fff9c4 !important; }
+        
+        .print-btn { background: #4caf50; color: white; padding: 10px 20px; border: none; cursor: pointer; border-radius: 4px; }
+        .del-btn { background: #f44336; color: white; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; }
+        .del-btn:hover { background: #d32f2f; }
+
+        @media print { .search-box, .print-btn, .del-btn, .back-link { display: none; } }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <a href="/milk-collection/entry" class="back-link">← मागे जा</a>
+    दूध संकलन अहवाल (Milk Collection Report)
+</div>
+
+<div class="search-box">
+    <form th:action="@{/milk-collection/generate-report}" method="post">
+        पासून: <input type="date" name="fromDate" th:value="${fDate}" required>
+        ते: <input type="date" name="toDate" th:value="${tDate}" required>
+        उत्पादक कोड: <input type="number" name="prodCode" th:value="${pCode}" placeholder="सर्व">
+        <button type="submit" style="background: #3f51b5; color: white; padding: 8px 20px; border: none; cursor: pointer;">शोधा</button>
+        <button type="button" class="print-btn" onclick="window.print()" style="float: right;">प्रिंट काढा</button>
+    </form>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>तारीख</th>
+            <th>कोड</th>
+            <th>लिटर</th>
+            <th>फॅट</th>
+            <th>डिग्री</th>
+            <th>SNF</th>
+            <th>दर</th>
+            <th>रक्कम</th>
+            <th>कृती (Action)</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="row : ${reportData}">
+            <td th:text="${#temporals.format(row.collectionDate, 'dd-MM-yyyy')}"></td>
+            <!-- तुमच्या Entity प्रमाणे grahakCode वापरले आहे -->
+            <td th:text="${row.grahakCode}"></td>
+            <td th:text="${row.liter}">0.0</td>
+            <td th:text="${row.fat}">0.0</td>
+            <td th:text="${row.degree}">0.0</td>
+            <td th:text="${row.snf}">0.0</td>
+            <td th:text="${row.rate}">0.0</td>
+            <td th:text="${row.amount}">0.0</td>
+            <td>
+                <!-- डिलीट बटण: ID पाठवण्यासाठी th:onclick वापरले आहे -->
+                <button class="del-btn" th:onclick="'deleteRecord(' + ${row.id} + ')'">काढून टाका</button>
+            </td>
+        </tr>
+        
+        <!-- जर डेटा नसेल तर -->
+        <tr th:if="${#lists.isEmpty(reportData)}">
+            <td colspan="9">माहिती उपलब्ध नाही. कृपया फिल्टर निवडून 'शोधा' वर क्लिक करा.</td>
+        </tr>
+
+        <!-- एकूण बेरीज -->
+        <tr class="total-row" th:if="${not #lists.isEmpty(reportData)}">
+            <td colspan="2">एकूण:</td>
+            <td th:text="${#aggregates.sum(reportData.![liter])}">0</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td>-</td>
+            <td th:text="${#aggregates.sum(reportData.![amount])}">0</td>
+            <td>-</td>
+        </tr>
+    </tbody>
+</table>
+
+<script>
+// रेकॉर्ड डिलीट करण्यासाठी फंक्शन
+function deleteRecord(id) {
+    if(confirm("तुम्हाला खात्री आहे की तुम्ही ही नोंद कायमची डिलीट करू इच्छिता?")) {
+        fetch('/milk-collection/delete/' + id, {
+            method: 'DELETE'
+        })
+        .then(response => {
+            if(response.ok) {
+                alert("नोंद यशस्वीरित्या डिलीट केली!");
+                location.reload(); // पेज रिफ्रेश करून बदल अपडेट करणे
+            } else {
+                alert("डिलीट करताना काहीतरी तांत्रिक अडचण आली.");
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert("सर्व्हरशी संपर्क होऊ शकला नाही.");
+        });
+    }
+}
+</script>
+
+</body>
+</html>

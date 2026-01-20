@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="mr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Viewer</title>
+    <style>
+        /* पेजचे सामान्य सेटिंग्ज */
+        body {
+            background-color: #e0e0e0;
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* A4 पेपर सारखा लूक देण्यासाठी */
+        .report-paper {
+            background-color: white;
+            width: 210mm;
+            min-height: 297mm;
+            padding: 20mm;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* दिनांक सेक्शन */
+        .date-section {
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 14px;
+            text-align: right; /* तारीख उजवीकडे छान दिसते */
+        }
+
+        /* टेबल डिझाइन */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: left;
+            font-size: 14px;
+            vertical-align: top;
+        }
+
+        /* हेडर (Header) साठी सेटिंग्ज */
+        th {
+            text-align: center;
+            font-weight: bold;
+            background-color: #fff;
+            height: 30px;
+        }
+
+        /* कॉलम रुंदी सेटिंग्ज */
+        th:nth-child(1), td:nth-child(1) {
+            width: 60px;
+            text-align: center;
+        }
+        
+        th:nth-child(4), td:nth-child(4) {
+            width: 100px;
+            text-align: center;
+        }
+
+        /* डेटा आल्यावर उंची ऑटोमॅटिक वाढण्यासाठी (जुने 400px काढले आहे) */
+        tbody tr td {
+            height: auto; 
+            padding-bottom: 10px;
+            padding-top: 10px;
+        }
+
+        /* प्रिंट करताना बॅकग्राऊंड आणि बटणे काढण्यासाठी */
+        @media print {
+            body {
+                background-color: white;
+                margin: 0;
+                padding: 0;
+            }
+            .report-paper {
+                box-shadow: none;
+                width: 100%;
+                margin: 0;
+                padding: 10mm;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="report-paper">
+        <!-- दिनांक: आताची तारीख ऑटोमॅटिक येईल -->
+        <div class="date-section">
+            दिनांक: <span th:text="${#dates.format(#dates.createNow(), 'dd/MMM/yyyy')}"></span>
+        </div>
+
+        <!-- टेबल -->
+        <table>
+            <thead>
+                <tr>
+					<th>दूध उत्पादकाचे नाव</th>
+					                    <th>पत्ता</th>
+										<th>पुरवठादार नं</th>
+					                    <th>लिटर</th> <!-- उत्पादक क्र --> <!-- उत्पादक क्र -->
+                </tr>
+            </thead>
+            <tbody>
+                <!-- डायनॅमिक लूप: इथे लिस्ट मधील डेटा फिरेल -->
+                <tr th:each="u : ${list}">
+                    <!-- 1. कोड -->
+                    <td th:text="${u.nav}"></td> 
+                    
+                    <!-- 2. नाव -->
+                    <td th:text="${u.patta}"></td>
+                    
+                    <!-- 3. पत्ता -->
+                    <td th:text="${u.supplierNo}"></td>
+                    
+                    <!-- 4. सर्व क्र (उत्पादक क्र) -->
+                    <td th:text="${u.liter}"></td>
+                </tr>
+
+                <!-- जर लिस्ट रिकामी असेल तर हा मेसेज दिसेल -->
+                <tr th:if="${#lists.isEmpty(list)}">
+                    <td colspan="4" style="text-align: center; padding: 20px;">
+                        माहिती उपलब्ध नाही
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+		<div class="text-center mt-3">
+			    <a th:href="@{/print-report1(option=${selectedOption}, supplierPrakar=${selectedPrakar})}" 
+			       target="_blank" 
+			       class="btn btn-primary">
+			       Print Report
+			    </a>
+			    
+			    <a href="/" class="btn btn-danger text-white">बाहेर पडा</a>
+
+			</div>
+    </div>
+	
+
+</body>
+</html>

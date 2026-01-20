@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="mr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>विभागाचे व्यवस्थापन</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Arial', sans-serif;
+      
+      background-size: cover;
+    }
+
+    .form-container {
+      background: #f8f8f8;
+      width: 650px;
+      margin: 40px auto;
+      padding: 20px;
+      border: 2px solid #aaa;
+      border-radius: 5px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+      text-align: center;
+      color: #222;
+      margin-bottom: 15px;
+    }
+
+    .form-group {
+      display: flex;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .form-group label {
+      width: 150px;
+      font-weight: bold;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="number"] {
+      flex: 1;
+      padding: 5px;
+      border: 1px solid #aaa;
+      border-radius: 3px;
+    }
+
+    .section-title {
+      margin: 15px 0 5px;
+      font-weight: bold;
+      color: #333;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 3px;
+    }
+
+    .radio-group {
+      margin: 5px 0 10px 150px;
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .radio-group label {
+      margin-right: 15px;
+      margin-bottom: 5px;
+    }
+
+    .button-group {
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .button-group button {
+      background: #1976d2;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      margin: 5px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .button-group button:hover {
+      background: #0d47a1;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>विभागाचे व्यवस्थापन</h2>
+		
+		<!-- form create/update दोन्हीसाठी -->
+					<form th:action="${department.id != null} ? 
+					                 @{/edit/{id}(id=${department.id})} : 
+					                 @{/save}" 
+					      th:object="${department}" method="post">
+
+
+
+      <div class="form-group">
+        <label>विभागाचे कोड:</label>
+        <input type="text" th:field="*{code}" placeholder="कोड भरा">
+      </div>
+
+      <div class="form-group">
+        <label>विभागाचे नाव:</label>
+        <input type="text" th:field="*{name}" placeholder="नाव भरा">
+      </div>
+
+      <div class="form-group">
+        <label>शाखा नाव:</label>
+        <input type="text" th:field="*{branchName}" placeholder="शाखा नाव भरा">
+      </div>
+
+      <div class="form-group">
+        <label>पत्ता:</label>
+        <input type="text" th:field="*{address}" placeholder="पत्ता भरा">
+      </div>
+
+      <div class="section-title">दर आकारणी</div>
+      <div class="radio-group">
+        <label><input type="radio" th:field="*{rateType}" value="SNF"> एस एन एफ व्यवस्थापन</label>
+        <label><input type="radio" th:field="*{rateType}" value="FAT_SNF"> फॅट एस एन एफ</label>
+        <label><input type="radio" th:field="*{rateType}" value="FAT_DEGREE"> फॅट / किल्ली</label>
+        <label><input type="radio" th:field="*{rateType}" value="FAT_RATE"> फॅट दर व्यवस्थापन</label>
+        <label><input type="radio" th:field="*{rateType}" value="COW_SNF"> गाय एस एन एफ</label>
+        <label><input type="radio" th:field="*{rateType}" value="BUFFALO_SNF"> म्हैस एस एन एफ</label>
+        <label><input type="radio" th:field="*{rateType}" value="FIX"> Fix दर आकारणी</label>
+      </div>
+
+      <div class="section-title">बिल स्वरूप</div>
+      <div class="radio-group">
+        <label><input type="radio" th:field="*{billType}" value="NORMAL"> Normal Bill</label>
+        <label><input type="radio" th:field="*{billType}" value="SUMMARY"> Summery</label>
+        <label><input type="radio" th:field="*{billType}" value="COMBINED"> Combined</label>
+        <label><input type="radio" th:field="*{billType}" value="NO_DEGREE"> Bill (No Degree)</label>
+        <label><input type="radio" th:field="*{billType}" value="FAT_ONLY"> Fat Only</label>
+        <label><input type="radio" th:field="*{billType}" value="NEW"> New</label>
+        <label><input type="radio" th:field="*{billType}" value="COMPACT"> Compact</label>
+        <label><input type="radio" th:field="*{billType}" value="COMPACT2"> Compact 2</label>
+      </div>
+
+      <div class="button-group">
+        <button type="submit">जतन करा</button>
+        <button type="button" onclick="window.location.reload()">नवीन नोंद करा</button>
+
+        <!-- 🔹 Controller paths नुसार बदल -->
+        <button type="button" onclick="window.location.href='/list'">पुसून टाका</button>
+        <button type="button" onclick="window.location.href='/list'">बदल करा</button>
+        <button type="button" onclick="window.location.href='/'">बाहेर पडा</button>
+      </div>
+
+    </form>
+  </div>
+</body>
+</html>

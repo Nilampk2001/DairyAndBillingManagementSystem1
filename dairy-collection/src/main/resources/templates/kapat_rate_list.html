@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>कपात दर नोंदी</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        .container-box { max-width: 950px; margin: 30px auto; background: white; border: 1px solid #ccc; }
+        .table-header { background-color: #e3f2fd; padding: 10px; font-weight: bold; text-align: center; border-bottom: 1px solid #ccc; }
+        .scroll-area { height: 350px; overflow-y: auto; }
+        th { background-color: #f8f9fa !important; position: sticky; top: 0; }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container-box shadow-sm">
+    <div class="table-header">कपात दर नोंदी दाखवा</div>
+    
+    <div class="p-3 border-bottom text-center">
+        <a th:href="@{/kapat-rate/new}" class="btn btn-sm btn-primary">+ नवीन दर सेट करा</a>
+    </div>
+
+    <div class="scroll-area">
+        <table class="table table-bordered table-sm table-hover text-center mb-0">
+            <thead>
+                <tr>
+                    <th>दिनांक</th>
+                    <th>कपात कोड</th>
+                    <th>ग्राहक कोड</th>
+                    <th>ग्राहकाचे नाव</th>
+                    <th>कपात रेट</th>
+                    <th>संस्था बोनस</th>
+                    <th>क्रिया</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="r : ${records}">
+                    <td th:text="${r.dinank}"></td>
+                    <td th:text="${r.kapatCode}"></td>
+                    <td th:text="${r.grahakCode}"></td>
+                    <td th:text="${r.grahakName}"></td>
+                    <td th:text="${r.kapatRate}"></td>
+                    <td th:text="${r.sansthaBonus}"></td>
+                    <td>
+                        <a th:href="@{/kapat-rate/edit/{id}(id=${r.id})}" class="btn btn-primary btn-sm py-0">सुधारणा</a>
+                        <a th:href="@{/kapat-rate/delete/{id}(id=${r.id})}" class="btn btn-danger btn-sm py-0" 
+                           onclick="return confirm('तुम्हाला खात्री आहे का?')">काढून टाका</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(records)}">
+                    <td colspan="7" class="py-4 text-muted">कोणतीही नोंद आढळली नाही.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="p-3 text-center border-top">
+        <a th:href="@{/kapat-rate/new}" class="btn btn-sm btn-outline-secondary border px-4">बंद करा</a>
+    </div>
+</div>
+
+</body>
+</html>

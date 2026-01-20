@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="mr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>दुध संकलन पगार</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #5d8aa8; font-family: 'Mukta', sans-serif; font-size: 14px; }
+        .window-box {
+            width: 720px; margin: 40px auto; background-color: #f0f0f0;
+            border: 2px solid #000; box-shadow: 4px 4px 0px #333;
+        }
+        .window-header {
+            background: linear-gradient(to right, #000080, #1084d0);
+            color: white; padding: 4px 10px; font-weight: bold; display: flex; justify-content: space-between;
+        }
+        .title-strip {
+            background-color: #fddde6; text-align: center;
+            border: 1px solid #999; margin: 10px; padding: 5px;
+            font-size: 20px; font-weight: bold; color: #000;
+        }
+        fieldset { border: 1px solid #999; padding: 10px; margin: 10px; position: relative; }
+        legend { 
+            width: auto; padding: 0 5px; font-size: 13px; font-weight: bold; 
+            color: #b22222; text-decoration: underline; float: none;
+        }
+        .row-item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .btn-win {
+            background: #e0e0e0; border: 1px solid #666; padding: 3px 20px;
+            font-weight: bold; cursor: pointer; border-radius: 2px;
+        }
+        .btn-win:hover { background: #ccc; }
+        .name-display { background: #e9ecef; border: 1px solid #999; padding: 2px 5px; min-width: 150px; display: inline-block; color: #000080; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="window-box">
+    <div class="window-header">
+        <span>Milk Collection System</span>
+        <span>_ □ X</span>
+    </div>
+
+    <div class="title-strip">दुध संकलन पगार</div>
+
+    <form th:action="@{/generate-salary}" th:object="${milkSalary}" method="post">
+        
+        <!-- १. माहितीचा प्रकार -->
+        <fieldset>
+            <legend>माहितीचा प्रकार</legend>
+            <div class="row-item">
+                <input type="radio" th:field="*{infoType}" value="एकत्रित"> एकत्रित
+                <input type="radio" th:field="*{infoType}" value="विभागानुसार" class="ms-3"> विभागानुसार
+                <select th:field="*{department}">
+                    <option value="मुख्य">मुख्य</option>
+                    <option th:each="v : ${vibhagList}" th:value="${v}" th:text="${v}"></option>
+                </select>
+
+                <input type="radio" th:field="*{infoType}" value="वैयक्तिक" class="ms-3" checked> वैयक्तिक
+                
+                <!-- ग्राहक कोड इनपुट (Trigger AJAX) -->
+                <input type="text" id="grahakCodeInput" th:field="*{personId}" placeholder="कोड" style="width: 45px;" oninput="fetchUtpadakName()">
+                
+                <!-- नावाचा ड्रॉपडाउन किंवा डिस्प्ले -->
+                <span id="displayName" class="name-display">नाव येथे येईल...</span>
+                <input type="hidden" id="individualNameHidden" th:field="*{individualName}">
+            </div>
+        </fieldset>
+
+        <div class="row g-0">
+            <div class="col-6">
+                <!-- २. दुधाचा प्रकार -->
+                <fieldset style="height: 110px;">
+                    <legend>दुधाचा प्रकार</legend>
+                    <div class="d-flex flex-column gap-2">
+                        <span><input type="radio" th:field="*{milkType}" value="एकत्रित"> एकत्रित दुध</span>
+                        <span><input type="radio" th:field="*{milkType}" value="गाय"> गाय दुध</span>
+                        <span><input type="radio" th:field="*{milkType}" value="म्हेस"> म्हैस दुध</span>
+                    </div>
+                </fieldset>
+            </div>
+            <div class="col-6">
+                <!-- ३. दिनांक -->
+                <fieldset style="height: 110px;">
+                    <legend>दिनांक</legend>
+                    <div class="row-item">
+                        <label style="width: 50px;">पासून:</label>
+                        <input type="date" th:field="*{fromDate}" required>
+                    </div>
+                    <div class="row-item">
+                        <label style="width: 50px;">पर्यंत:</label>
+                        <input type="date" th:field="*{toDate}" required>
+                    </div>
+                    <div class="row-item">
+                        <label style="width: 50px;">वितरण:</label>
+                        <input type="date" th:field="*{distributionDate}">
+                    </div>
+                </fieldset>
+            </div>
+        </div>
+
+        <!-- ४. बँक / शाखा -->
+        <fieldset>
+            <div class="row-item">
+                <input type="radio" th:field="*{branchType}" value="एकत्रित"> एकत्रित
+                <input type="radio" th:field="*{branchType}" value="शाखेनुसार" class="ms-4"> शाखेनुसार
+                <select style="width: 150px;"><option>निवडा...</option></select>
+                <select th:field="*{branchCode}" class="ms-2">
+                    <option value="INDBK001">INDBK001</option>
+                </select>
+            </div>
+        </fieldset>
+
+        <div class="text-center pb-3">
+            <button type="submit" class="btn-win">दाखवा</button>
+            <button type="button" class="btn-win ms-2" onclick="window.location.href='/'">बंद करा</button>
+        </div>
+    </form>
+</div>
+
+<!-- AJAX Script -->
+<script>
+function fetchUtpadakName() {
+    const code = document.getElementById("grahakCodeInput").value;
+    const nameDisplay = document.getElementById("displayName");
+    const nameHidden = document.getElementById("individualNameHidden");
+
+    if (code.length > 0) {
+        fetch('/api/utpadak/get-name?code=' + code)
+            .then(response => response.text())
+            .then(data => {
+                if(data) {
+                    nameDisplay.innerText = data;
+                    nameHidden.value = data;
+                } else {
+                    nameDisplay.innerText = "सापडले नाही";
+                }
+            })
+            .catch(err => {
+                nameDisplay.innerText = "Error!";
+            });
+    } else {
+        nameDisplay.innerText = "नाव येथे येईल...";
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>नोंदी दाखवा - ग्राहक खाते नावे</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        .container-box { max-width: 950px; margin: 20px auto; background: white; border: 1px solid #ccc; }
+        .table-header { background-color: #e0f2f1; padding: 8px; font-weight: bold; text-align: center; }
+        .scroll-table { height: 350px; overflow-y: auto; border: 1px solid #eee; }
+        th { background-color: #f8f9fa !important; position: sticky; top: 0; }
+    </style>
+</head>
+<body class="bg-light">
+<div class="container-box shadow-sm">
+    <div class="table-header">नोंदी दाखवा (ग्राहक खाते नावे)</div>
+    
+    <div class="p-3 border-bottom">
+        <form th:action="@{/debit/search}" method="post" class="row gx-3 align-items-center justify-content-center">
+            <div class="col-auto">पासून: <input type="date" name="fromDate" class="form-control form-control-sm d-inline w-auto" required></div>
+            <div class="col-auto">पर्यंत: <input type="date" name="toDate" class="form-control form-control-sm d-inline w-auto" required></div>
+            <div class="col-auto"><button type="submit" class="btn btn-sm btn-light border">नोंदी दाखवा</button></div>
+        </form>
+    </div>
+
+    <div class="scroll-table">
+        <table class="table table-bordered table-sm table-hover text-center mb-0">
+            <thead>
+                <tr>
+                    <th>पावती क्र</th><th>दिनांक</th><th>कोड</th><th>खातेदार नाव</th><th>रक्कम</th><th>प्रकार</th><th>तपशील</th><th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="d : ${debits}">
+                    <td th:text="${d.pavatiNo}"></td>
+                    <td th:text="${d.date}"></td>
+                    <td th:text="${d.grahakCode}"></td>
+                    <td th:text="${d.grahakName}"></td>
+                    <td th:text="${d.amount}"></td>
+                    <td class="text-danger">नावे (डेबिट)</td>
+                    <td th:text="${d.details}"></td>
+                    <td>
+                        <a th:href="@{/debit/edit/{id}(id=${d.id})}" class="btn btn-primary btn-sm py-0">Edit</a>
+                        <a th:href="@{/debit/delete/{id}(id=${d.id})}" class="btn btn-danger btn-sm py-0" onclick="return confirm('डिलीट करायचे?')">Del</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(debits)}">
+                    <td colspan="8" class="py-4 text-muted">या तारखेमध्ये कोणतीही नोंद आढळली नाही.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="p-3 text-center border-top">
+        <a th:href="@{/debit/new}" class="btn btn-sm btn-outline-secondary border px-4">नवीन नोंद</a>
+        <a th:href="@{/debit/new}" class="btn btn-sm btn-outline-secondary border px-4">बंद करा</a>
+    </div>
+</div>
+</body>
+</html>

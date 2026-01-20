@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>खाद्य वितरण जमा</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        .form-container { max-width: 700px; margin: 30px auto; border: 1px solid #ccc; }
+        .form-header { background-color: #87CEEB; padding: 10px; text-align: center; font-weight: bold; border-bottom: 1px solid #ccc; }
+        .pavati-box { border: 1px solid #aaa; padding: 2px 10px; display: inline-block; background: #fff; }
+        label { font-weight: normal; color: #555; }
+        .balance-label { color: #555; font-weight: bold; }
+        .balance-value { color: black; font-weight: bold; font-size: 1.2rem; }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="form-container bg-white shadow-sm">
+    <div class="form-header">खाद्य वितरण जमा</div>
+    
+    <div class="p-4">
+		<form th:action="@{/deposit/save}" th:object="${deposit}" method="post">
+            
+            <!-- पावती क्रमांक -->
+			<div class="text-center mb-4">
+			    <span class="pavati-box">
+			        पावती क्रमांक: 
+			        <span th:text="*{pavatiNo}"></span>
+			        <!-- हा hidden इनपुट महत्वाचा आहे जेणेकरून नंबर डेटाबेसमध्ये सेव्ह होईल -->
+			        <input type="hidden" th:field="*{pavatiNo}">
+			    </span>
+			</div>
+
+            <div class="row mb-3">
+                <div class="col-6">
+                    <div class="row">
+                        <label class="col-5 col-form-label text-end">दिनांक</label>
+                        <div class="col-7">
+                            <input type="date" th:field="*{date}" class="form-control form-control-sm" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 text-center">
+                    <span class="balance-label">शिल्लक रक्कम</span><br>
+                    <span id="displayBalance" class="balance-value">0.00</span>
+                    <input type="hidden" id="hiddenBalance" th:field="*{balance}">
+                </div>
+            </div>
+
+			<div class="row mb-3">
+			    <label class="col-3 col-form-label text-end">ग्राहकाचा कोड नं</label>
+			    <div class="col-4">
+			        <input type="text" id="grahakCode" th:field="*{grahakCode}" class="form-control form-control-sm">
+			    </div>
+			</div>
+
+            <div class="row mb-3">
+                <label class="col-3 col-form-label text-end">ग्राहकाचे नाव</label>
+                <div class="col-8">
+                    <input type="text" id="grahakName" th:field="*{grahakName}" class="form-control form-control-sm" readonly style="background-color: #f8f9fa;">
+                </div>
+            </div>
+
+   			<div class="row mb-3">
+			    <label class="col-3 col-form-label text-end">रक्कम</label>
+			    <div class="col-8">
+			        <input type="number" th:field="*{amount}" class="form-control form-control-sm" placeholder="रक्कम प्रविष्ट करा">
+			    </div>
+			</div>
+
+            <div class="row mb-4">
+                <label class="col-3 col-form-label text-end">तपशील</label>
+                <div class="col-8">
+					<input type="text" th:field="*{details}" class="form-control" placeholder="उदा. रोख">
+                </div>
+            </div>
+
+            <!-- बटणे (इमेजप्रमाणे) -->
+            <div class="d-flex justify-content-center gap-2 border-top pt-3">
+                <button type="submit" class="btn btn-outline-secondary btn-sm border"> नवीन नोंद करा</button>
+				<a th:href="@{/deposit/records}" class="btn btn-outline-secondary btn-sm border"> नोंदी दाखवा</a>
+				<a href="/" class="btn btn-outline-secondary btn-sm border"> बाहेर पडा</a>
+            </div>
+            
+            <div class="mt-3 small text-primary text-center">
+                स्थिती : नवीन नोंद करण्यासाठी नवीन नोंद करा बटन प्रेस करा.
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // ग्राहक कोड टाकल्यावर नाव आणि शिल्लक रक्कम ऑटोमॅटिक आणणे
+    document.getElementById('grahakCode').addEventListener('blur', function() {
+        let code = this.value;
+        if(code) {
+            fetch('/deposit/api/customer/' + code)
+            .then(res => res.json())
+            .then(data => {
+                if(data.name) {
+                    document.getElementById('grahakName').value = data.name;
+                    document.getElementById('displayBalance').innerText = data.balance;
+                    document.getElementById('hiddenBalance').value = data.balance;
+                } else {
+                    alert("ग्राहक सापडला नाही!");
+                    document.getElementById('grahakName').value = "";
+                    document.getElementById('displayBalance').innerText = "0.00";
+                }
+            })
+            .catch(err => console.error("Error:", err));
+        }
+    });
+</script>
+
+</body>
+</html>

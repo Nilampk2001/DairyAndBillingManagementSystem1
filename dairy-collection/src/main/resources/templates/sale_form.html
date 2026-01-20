@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>खाद्य व औषध विक्री</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <style>
+        body { background-color: #e9ecef; font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; overflow: hidden; }
+        .erp-container { max-width: 900px; margin: 10px auto; background: #fff; border: 1px solid #0056b3; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .erp-header { background: linear-gradient(180deg, #d1e7ff, #bbd9fb); padding: 5px; text-align: center; font-weight: bold; border-bottom: 1px solid #0056b3; color: #003366; font-size: 14px; }
+        .section-title { background: #f8f9fa; padding: 1px 8px; font-weight: bold; color: #d9534f; border-left: 3px solid #d9534f; margin-bottom: 5px; }
+        .form-group-box { padding: 5px 12px; border-bottom: 1px solid #eee; }
+        .form-control-sm { height: 26px; padding: 1px 5px; font-size: 11px; border-radius: 2px; }
+        label { margin-bottom: 1px; font-weight: 600; color: #333; }
+        .table-wrap { height: 140px; overflow-y: auto; border: 1px solid #ccc; margin: 8px; }
+        .table thead { position: sticky; top: 0; background: #0056b3; color: white; }
+        .table td, .table th { padding: 3px 6px !important; border: 1px solid #dee2e6; }
+		.btn-footer {
+		    padding: 8px 12px; /* पॅडिंग थोडे कमी केले */
+		    font-size: 12px;
+		    font-weight: 700;
+		    border-radius: 5px;
+		    text-transform: uppercase;
+		    transition: all 0.3s ease;
+		    box-shadow: 0 3px 6px rgba(0,0,0,0.16);
+		    border: none;
+		    margin-right: 5px;
+		    min-width: 100px; /* ११० वरून १०० केले जेणेकरून जागा वाचेल */
+		}
+
+		/* जतन करा - हिरवा रंग */
+		.btn-save-final { background: #28a745; color: white; }
+		.btn-save-final:hover { background: #218838; transform: translateY(-2px); box-shadow: 0 5px 10px rgba(0,0,0,0.2); color: white; }
+
+		/* पुसून टाका - केशरी रंग */
+		.btn-clear-form { background: #ffc107; color: #212529; }
+		.btn-clear-form:hover { background: #e0a800; transform: translateY(-2px); box-shadow: 0 5px 10px rgba(0,0,0,0.2); }
+
+		/* नोंदी दाखवा - निळा रंग */
+		.btn-show-report { background: #007bff; color: white; }
+		.btn-show-report:hover { background: #0069d9; transform: translateY(-2px); box-shadow: 0 5px 10px rgba(0,0,0,0.2); color: white; }
+
+		/* बाहेर पडा - लाल रंग */
+		.btn-exit-form { background: #dc3545; color: white; }
+		.btn-exit-form:hover { background: #c82333; transform: translateY(-2px); box-shadow: 0 5px 10px rgba(0,0,0,0.2); color: white; }
+
+		/* प्रिंट - राखाडी रंग */
+		.btn-print-form { background: #6c757d; color: white; }
+		.btn-print-form:hover { background: #5a6268; transform: translateY(-2px); }        .btn-erp:hover { background: #e2e2e2; }
+        .btn-primary-erp { background: #0056b3; color: white; border: none; }
+        .footer-calc { background: #fdfdfd; padding: 5px 12px; border-top: 1px solid #ddd; }
+        .calc-row { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 3px; }
+        .calc-label { width: 140px; font-weight: bold; text-align: right; margin-right: 10px; }
+        .calc-input { width: 100px; }
+		.calc-container {
+		    display: flex;
+		    flex-direction: column;
+		    align-items: flex-end; /* उजव्या बाजूला चिकटवून ठेवण्यासाठी */
+		}
+        .modal-header { background: #0056b3; color: white; padding: 8px 15px; }
+    </style>
+</head>
+<body>
+
+<div class="erp-container">
+    <div class="erp-header">खाद्य व औषध विक्री</div>
+    <input type="hidden" id="recordId" th:value="${sale != null ? sale.id : ''}">
+
+    <!-- १. ग्राहकाची माहिती -->
+    <div class="form-group-box">
+        <div class="section-title">ग्राहकाची माहिती</div>
+        <div class="row g-2">
+			<div class="col-md-2">
+			    <label>दिनांक</label>
+			    <input type="date" id="displayDate" class="form-control form-control-sm border-primary">
+			</div>
+            <div class="col-md-2">
+                <label>पावती क्र.</label>
+                <input type="text" id="pavatiNo" class="form-control form-control-sm text-danger fw-bold" th:value="${nextPavati}" readonly>
+            </div>
+            <div class="col-md-2">
+                <label>ग्राहक</label>
+                <input type="text" id="gCode" class="form-control form-control-sm border-primary" th:value="${sale != null ? sale.grahakCode : ''}">
+            </div>
+            <div class="col-md-6">
+                <label>नाव</label>
+                <input type="text" id="gName" class="form-control form-control-sm bg-light" readonly th:value="${sale != null ? sale.grahakName : ''}">
+            </div>
+        </div>
+    </div>
+
+    <!-- २. खाद्याची माहिती -->
+    <div class="form-group-box">
+        <div class="section-title">खाद्याची माहिती</div>
+        <div class="row g-2 align-items-end">
+            <div class="col-md-2">
+                <label>कोड</label>
+                <input type="text" id="fCode" class="form-control form-control-sm border-primary">
+            </div>
+            <div class="col-md-4">
+                <label>खाद्याचे नाव</label>
+                <input type="text" id="fName" class="form-control form-control-sm bg-light" readonly>
+            </div>
+            <div class="col-md-2">
+                <label>दर</label>
+                <input type="number" id="fRate" class="form-control form-control-sm bg-light" readonly>
+            </div>
+            <div class="col-md-2">
+                <label>संख्या</label>
+                <input type="number" id="fQty" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-2">
+                <button type="button" id="btnAdd" class="btn btn-primary btn-erp btn-primary-erp w-100">जोडा</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ३. टेबल -->
+    <div class="table-wrap">
+        <table class="table table-sm table-hover mb-0">
+            <thead>
+                <tr>
+                    <th width="12%">दिनांक</th>
+                    <th>खाद्य नाव</th>
+                    <th width="10%">दर</th>
+                    <th width="8%">संख्या</th>
+                    <th width="12%">रक्कम</th>
+                </tr>
+            </thead>
+            <tbody id="itemBody"></tbody>
+        </table>
+    </div>
+
+    <!-- ४. फुटर बटने व कॅल्क्युलेशन -->
+	<div class="footer-calc">
+	    <div class="row g-0 align-items-start"> <!-- align-items-start मुळे उंचीचा त्रास होणार नाही -->
+	        
+	        <!-- डावी बाजू: बटणे (८ कॉलम) -->
+	        <div class="col-md-8 d-flex flex-wrap align-items-center">
+	            <button class="btn btn-footer btn-save-final" onclick="saveFinal()">जतन करा</button>
+	            <button class="btn btn-footer btn-clear-form" onclick="clearForm()"> पुसून टाका</button>
+	            <button class="btn btn-footer btn-show-report" onclick="location.href='/sales-report'"> नोंदी दाखवा</button>
+	            <button class="btn btn-footer btn-exit-form" onclick="exitForm()">बाहेर पडा</button>
+	        </div>
+
+	        <!-- उजवी बाजू: कॅल्क्युलेशन (४ कॉलम - कोपऱ्यात) -->
+	        <div class="col-md-4 calc-container">
+	            <div class="calc-row">
+	                <span class="calc-label">निवडक रक्कम:</span>
+	                <input type="number" id="netAmt" class="form-control form-control-sm calc-input" readonly th:value="${sale != null ? sale.netAmount : ''}">
+	            </div>
+	            <div class="calc-row">
+	                <span class="calc-label">भाडे व इतर खर्च:</span>
+	                <input type="number" id="extra" class="form-control form-control-sm calc-input" th:value="${sale != null ? sale.extraCharges : '0'}">
+	            </div>
+	            <div class="calc-row">
+	                <span class="calc-label text-primary">एकूण रक्कम:</span>
+	                <input type="number" id="totalAmt" class="form-control form-control-sm calc-input fw-bold" readonly th:value="${sale != null ? sale.totalAmount : ''}">
+	            </div>
+	            <div class="calc-row">
+	                <span class="calc-label text-success">रोख जमा:</span>
+	                <input type="number" id="cash" class="form-control form-control-sm calc-input" th:value="${sale != null ? sale.cashReceived : '0'}">
+	            </div>
+	            <div class="calc-row">
+	                <span class="calc-label text-danger">शिल्लक बाकी:</span>
+	                <input type="number" id="bal" class="form-control form-control-sm calc-input fw-bold" readonly th:value="${sale != null ? sale.balance : ''}">
+	            </div>
+	        </div>
+
+	    </div>
+	</div>
+
+<!-- Modal Yes/No -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header py-1"><h6 class="modal-title" style="font-size: 13px;">खात्री करा</h6></div>
+            <div class="modal-body text-center py-3">
+                <p class="mb-0">आणखी खाद्य जोडायचे आहे का?<br><b>(To add another press Yes / No to Save)</b></p>
+            </div>
+            <div class="modal-footer py-1 justify-content-center">
+                <button type="button" class="btn btn-success btn-sm px-4" id="btnYes">Yes</button>
+                <button type="button" class="btn btn-danger btn-sm px-4" id="btnNo">No</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    $(document).ready(function() {
+        // १. तारीख सेट करण्याचे लॉजिक
+        let recordId = $('#recordId').val();
+        if (recordId === "" || recordId === null) { 
+            // नवीन नोंद असेल तर आजची तारीख
+            let today = new Date().toISOString().split('T')[0]; 
+            $('#displayDate').val(today);
+        } else {
+            // एडिट मोड असेल तर मॉडेलमधील तारीख
+            let dbDate = [[${today}]]; 
+            if(dbDate && dbDate !== "null") {
+                $('#displayDate').val(dbDate);
+            }
+            // जर एडिट मोडमध्ये आधीच रकमा असतील तर बेरीज अपडेट करा
+            updateTotals(); 
+        }
+
+        // २. ग्राहक कोडवरून नाव आपोआप येणे (grahakName)
+        $('#gCode').on('change', function() {
+            let code = $(this).val();
+            if(code) {
+                $.get('/api/get-utpadak/' + code, function(data) {
+                    if(data) {
+                        $('#gName').val(data.nav); // Utpadak Entity मधील 'nav'
+                    } else {
+                        alert("ग्राहक कोड सापडला नाही!");
+                        $('#gName').val('');
+                    }
+                }).fail(function() {
+                    alert("सर्व्हर एरर: ग्राहक शोधता आला नाही.");
+                });
+            }
+        });
+
+        // ३. खाद्य कोडवरून नाव व दर आपोआप येणे (itemName, rate)
+        $('#fCode').on('change', function() {
+            let code = $(this).val();
+            if(code) {
+                $.get('/api/get-feed/' + code, function(data) {
+                    if(data) { 
+                        $('#fName').val(data.itemName); // Feed Entity मधील 'itemName'
+                        $('#fRate').val(data.rate);     // Feed Entity मधील 'rate'
+                        $('#fQty').focus(); // संख्या फील्डवर फोकस करा
+                    } else {
+                        alert("खाद्य कोड चुकीचा आहे!");
+                        $('#fName, #fRate').val('');
+                    }
+                }).fail(function() {
+                    alert("सर्व्हर एरर: खाद्य माहिती शोधता आली नाही.");
+                });
+            }
+        });
+
+        // ४. 'जोडा' बटन लॉजिक
+        $('#btnAdd').click(function() {
+            let r = parseFloat($('#fRate').val() || 0);
+            let q = parseFloat($('#fQty').val() || 0);
+            let t = r * q;
+
+            if(!t || t <= 0) { 
+                alert("कृपया खाद्य माहिती आणि संख्या तपासा!"); 
+                return; 
+            }
+            
+            // टेबलमध्ये ओळ जोडणे (दिनांक फॉरमॅट DD/MM/YYYY दाखवण्यासाठी)
+            let rawDate = $('#displayDate').val();
+            let p = rawDate.split("-");
+            let ddmmyyyy = p[2] + "/" + p[1] + "/" + p[0];
+
+            $('#itemBody').append(`<tr>
+                <td class="text-center">${ddmmyyyy}</td>
+                <td>${$('#fName').val()}</td>
+                <td class="text-end">${r.toFixed(2)}</td>
+                <td class="text-center">${q}</td>
+                <td class="text-end fw-bold">${t.toFixed(2)}</td>
+            </tr>`);
+            
+            // निवडक रक्कम अपडेट
+            let currentNet = parseFloat($('#netAmt').val() || 0);
+            $('#netAmt').val((currentNet + t).toFixed(2));
+            updateTotals();
+
+            // Yes/No Modal दाखवणे
+            let myModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+            myModal.show();
+        });
+
+        $('#btnYes').click(function() {
+            $('#fCode, #fName, #fRate, #fQty').val('');
+            $('#fCode').focus();
+            bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+        });
+
+        $('#btnNo').click(function() {
+            bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+            $('#extra').focus();
+        });
+
+        // ५. एकूण बेरीज लॉजिक
+        function updateTotals() {
+            let n = parseFloat($('#netAmt').val() || 0);
+            let e = parseFloat($('#extra').val() || 0);
+            let c = parseFloat($('#cash').val() || 0);
+            let total = n + e;
+            $('#totalAmt').val(total.toFixed(2));
+            $('#bal').val((total - c).toFixed(2));
+        }
+        $('#extra, #cash').on('input', updateTotals);
+    });
+
+    // ६. फायनल जतन करणे
+    function saveFinal() {
+        let formattedDate = $('#displayDate').val();
+        if(!formattedDate) { alert("कृपया तारीख निवडा!"); return; }
+
+        let saleData = {
+            id: $('#recordId').val() || null,
+            pavatiNo: $('#pavatiNo').val(),
+            date: formattedDate,
+            grahakCode: $('#gCode').val(),
+            grahakName: $('#gName').val(),
+            netAmount: parseFloat($('#netAmt').val() || 0),
+            extraCharges: parseFloat($('#extra').val() || 0),
+            totalAmount: parseFloat($('#totalAmt').val() || 0),
+            cashReceived: parseFloat($('#cash').val() || 0),
+            balance: parseFloat($('#bal').val() || 0)
+        };
+
+        $.ajax({
+            type: "POST", 
+            url: "/api/save-sale", 
+            contentType: "application/json", 
+            data: JSON.stringify(saleData),
+            success: function(res) { 
+                alert("माहिती यशस्वीरित्या जतन केली!"); 
+                location.reload(); 
+            },
+            error: function(err) { 
+                alert("त्रुटी आली: " + err.responseText); 
+            }
+        });
+    }
+
+    function clearForm() { if(confirm("भरलेली माहिती पुसून टाकायची का?")) location.reload(); }
+    function exitForm() { location.href = '/'; }
+</script>
+</body>
+</html>

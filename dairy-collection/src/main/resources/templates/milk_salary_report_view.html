@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="mr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>दुध संकलन पगार पत्रक</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        @media print { .no-print { display: none; } }
+        body { background: #eee; font-family: 'Mukta', sans-serif; font-size: 12px; margin: 0; padding: 20px; }
+        .report-paper { 
+            width: 210mm; min-height: 297mm; margin: auto; background: white; 
+            padding: 10mm; box-shadow: 0 0 10px rgba(0,0,0,0.5); border: 1px solid #000;
+        }
+        .header-table { width: 100%; border: none; margin-bottom: 5px; }
+        .title { text-align: center; font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 5px; }
+        
+        .main-table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+        .main-table th, .main-table td { border: 1px solid #000; padding: 2px 4px; text-align: center; }
+        .main-table thead th { background: #f2f2f2; font-size: 11px; }
+
+        /* नवीन फुटर टेबल स्टाईल - इमेज १ प्रमाणे */
+        .footer-table { width: 100%; border-collapse: collapse; margin-top: -1px; font-size: 11px; }
+        .footer-table td { border: 1px solid #000; padding: 3px 5px; vertical-align: middle; }
+        .bg-gray { background-color: #f2f2f2; font-weight: bold; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .label-bold { font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="no-print" style="text-align:center; margin-bottom:10px;">
+        <button onclick="window.print()" style="padding:10px 20px; cursor:pointer;">प्रिंट करा</button>
+        <button onclick="window.history.back()" style="padding:10px 20px; cursor:pointer;">मागे जा</button>
+    </div>
+
+    <div class="report-paper">
+        <!-- Header Section -->
+        <table class="header-table">
+            <tr>
+                <td width="33%"><span class="label-bold">विभाग:</span> <span th:text="${utpadak.vibhag}">A</span></td>
+                <td width="33%" class="title">दुध संकलन केंद्र</td>
+                <td width="33%" align="right"><span class="label-bold">दिनांक:</span> <span th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy')}"></span></td>
+            </tr>
+            <tr>
+                <td><span class="label-bold">कोड:</span> <span th:text="${utpadak.grahakCode}">1</span> <span class="ms-2" th:text="${utpadak.nav}">ABC</span></td>
+                <td align="center"><span class="label-bold">दुध प्रकार:</span> <span th:text="${req.milkType}">गाय</span></td>
+                <td align="right"><span class="label-bold">कालावधी:</span> <span th:text="${fromDate}"></span> ते <span th:text="${toDate}"></span></td>
+            </tr>
+        </table>
+
+        <!-- Main Data Table -->
+        <table class="main-table">
+            <thead>
+                <tr>
+                    <th rowspan="2">दिनांक</th>
+                    <th colspan="6">सकाळ दुध संकलन</th>
+                    <th colspan="6">संध्याकाळ दुध संकलन</th>
+                </tr>
+                <tr>
+                    <th>लिटर</th><th>फॅट</th><th>SNF</th><th>Deg</th><th>दर</th><th>रक्कम</th>
+                    <th>लिटर</th><th>फॅट</th><th>SNF</th><th>Deg</th><th>दर</th><th>रक्कम</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="log : ${logs}">
+                    <td th:text="${log.collectionDate}">01/12/2021</td>
+                    <td th:text="${log.liter}">0.00</td>
+                    <td th:text="${log.fat}">0.0</td>
+                    <td th:text="${log.snf}">0.0</td>
+                    <td th:text="${log.degree}">0.0</td>
+                    <td th:text="${log.rate}">0.00</td>
+                    <td th:text="${log.amount}">0.00</td>
+                    <td></td><td></td><td></td><td></td><td></td><td></td>
+                </tr>
+                <tr th:if="${logs.size() < 12}" th:each="i : ${#numbers.sequence(logs.size(), 12)}">
+                    <td height="18px"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                </tr>
+            </tbody>
+            <tfoot style="font-weight:bold; background:#eee;">
+                <tr>
+                    <td>सरासरी एकूण</td>
+                    <td th:text="${totalLiter}">0.00</td>
+                    <td colspan="4"></td>
+                    <td th:text="${totalAmt}">0.00</td>
+                    <td></td><td colspan="4"></td><td></td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <!-- Summary Section - इमेज १ प्रमाणे सर्व पॉईंट्स -->
+        <table class="footer-table">
+            <tr class="bg-gray text-center">
+                <td width="12%">तपशील</td>
+                <td width="10%">मागील बाकी</td>
+                <td width="10%">सध्याची कपात</td>
+                <td width="10%">एकूण कपात</td>
+                <td width="10%">कपात आकारली</td>
+                <td width="10%">कपात बाकी</td>
+                <td width="12%">इतर कपात</td>
+                <td colspan="2">पगार हिशोब</td>
+            </tr>
+            
+            <!-- उचल ओळ -->
+            <tr>
+                <td class="bg-gray">उचल</td>
+                <td class="text-right" th:text="${magilBaki}">0.00</td>
+                <td class="text-right" th:text="${uchal}">0.00</td>
+                <td class="text-right" th:text="${magilBaki + uchal}">0.00</td>
+                <td class="text-right" th:text="${uchal}">0.00</td>
+                <td class="text-right">0.00</td>
+                <td>दु. क. : 0.00</td>
+                <td width="13%">कमीशन :</td>
+                <td width="13%" class="text-right">0.00</td>
+            </tr>
+
+            <!-- खाद्य ओळ -->
+            <tr>
+                <td class="bg-gray">खाद्य</td>
+                <td class="text-right">0.00</td>
+                <td class="text-right" th:text="${khady}">0.00</td>
+                <td class="text-right" th:text="${khady}">0.00</td>
+                <td class="text-right" th:text="${khady}">0.00</td>
+                <td class="text-right">0.00</td>
+                <td>स्टे. : 0.00</td>
+                <td class="bg-gray">ए. रक्कम:</td>
+                <td class="text-right fw-bold" th:text="${totalAmt}">0.00</td>
+            </tr>
+
+            <!-- ठेव / इतर ओळ -->
+            <tr>
+                <td class="bg-gray">ठेव / इतर</td>
+                <td class="text-right">0.00</td>
+                <td class="text-right">0.00</td>
+                <td class="text-right">0.00</td>
+                <td class="text-right" th:text="${kapatAkarli}">0.00</td>
+                <td class="text-right">0.00</td>
+                <td>शिल्लक : 0.00</td>
+                <td class="bg-gray">कपात वजा:</td>
+                <td class="text-right fw-bold" th:text="${totalDeductions}">0.00</td>
+            </tr>
+
+            <!-- पगार फायनल हायलाईट ओळ -->
+            <tr>
+                <td colspan="6" class="text-center" style="font-size: 13px;">
+                    <span class="label-bold">संपूर्ण दूध लिटर : </span> 
+                    <span style="font-size: 16px; font-weight: bold;" th:text="${totalLiter}">0.00</span>
+                </td>
+                <td colspan="3" style="background-color: #fcfcfc;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 5px;">
+                        <span style="font-size: 16px; font-weight: bold; color: #b22222;">Pay Rs.</span>
+                        <span style="font-size: 24px; font-weight: bold; border: 2px solid #000; padding: 2px 12px; background: #fff;" 
+                              th:text="${#numbers.formatDecimal(netPay, 1, 2)}">0.00</span>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Signature Section -->
+        <div style="margin-top: 50px; display: flex; justify-content: space-between; padding: 0 40px;">
+            <div style="border-top: 1px solid #000; width: 120px; text-align: center; font-weight: bold; padding-top: 5px;">तपासले</div>
+            <div style="border-top: 1px solid #000; width: 120px; text-align: center; font-weight: bold; padding-top: 5px;">लेखापाल</div>
+            <div style="border-top: 1px solid #000; width: 120px; text-align: center; font-weight: bold; padding-top: 5px;">व्यवस्थापक</div>
+        </div>
+    </div>
+
+</body>
+</html>

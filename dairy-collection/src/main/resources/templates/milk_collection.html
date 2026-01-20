@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>दूध भरणा</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background-color: #f0f0f0; }
+        .header { background-color: #d32f2f; color: white; padding: 10px; text-align: center; font-size: 20px; font-weight: bold; }
+        .filter-panel { background: #eeeeee; padding: 15px; border-bottom: 2px solid #ccc; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+        input[type="date"], input[type="number"], input[type="text"] { padding: 5px; border: 1px solid #ccc; }
+        .table-container { background: white; margin: 10px; height: 400px; overflow-y: auto; border: 1px solid #999; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th { background-color: #fff; border: 1px solid #ccc; padding: 8px; font-size: 13px; position: sticky; top: 0; }
+        td { border: 1px solid #ddd; padding: 2px; text-align: center; }
+        .pink-row { background-color: #ffebee; } /* सकाळचा भाग */
+        .blue-row { background-color: #e3f2fd; } /* संध्याकाळचा भाग */
+        input.cell-input { width: 90%; border: none; background: transparent; text-align: center; outline: none; }
+        .footer-summary { background: #f9f9f9; padding: 10px; display: flex; gap: 30px; font-weight: bold; border-top: 1px solid #ccc; position: fixed; bottom: 60px; width: 100%; }
+        .btn-save { background-color: #3f51b5; color: white; padding: 10px 60px; border: none; border-radius: 4px; cursor: pointer; position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); font-size: 16px; }
+        .btn-load { padding: 5px 20px; cursor: pointer; }
+		
+		/* दोन्ही बटणांसाठी सामायिक स्टाईल */
+		.btn-save-new {
+		    background-color: #3f51b5; /* निळा रंग */
+		    color: white;
+		    padding: 10px 40px;
+		    border: none;
+		    border-radius: 4px;
+		    cursor: pointer;
+		    font-size: 16px;
+		    font-weight: bold;
+		    transition: background 0.3s;
+		}
+
+		.btn-report {
+		    background-color: #4caf50; /* हिरवा रंग */
+		    color: white;
+		    padding: 10px 40px;
+		    border: none;
+		    border-radius: 4px;
+		    cursor: pointer;
+		    text-decoration: none; /* अंडरलाईन काढण्यासाठी */
+		    font-size: 16px;
+		    font-weight: bold;
+		    display: inline-block;
+		    transition: background 0.3s;
+		}
+		table {
+		    width: 100%;
+		    border-collapse: collapse;
+		    background: white;
+		    table-layout: fixed; /* यामुळे आपण दिलेली विड्थ (Width) पाळली जाईल */
+		}
+
+		/* २. प्रत्येक रकान्याची साईज ठरवणे (Date सोडून सर्व समान) */
+		th, td {
+		    border: 1px solid #ccc;
+		    padding: 8px 5px;
+		    text-align: center;
+		    word-wrap: break-word; /* मजकूर बसवण्यासाठी */
+		}
+
+		/* ३. इनपुट बॉक्सला पूर्ण सेलमध्ये बसवणे */
+		.cell-input {
+		    width: 100%;
+		    height: 100%;
+		    border: none;
+		    background: transparent;
+		    text-align: center;
+		    outline: none;
+		    font-size: 14px;
+		    box-sizing: border-box; /* पॅडिंगमुळे साईज वाढू नये म्हणून */
+		}
+
+		/* ४. रकान्यांची रुंदी (Width) टक्केवारीत विभागणे */
+		th:nth-child(1) { width: 16%; } /* Date साठी */
+		th:nth-child(2), th:nth-child(3), th:nth-child(4), 
+		th:nth-child(5), th:nth-child(6), th:nth-child(7) { 
+		    width: 14%; /* Liter, Fat, Degree, SNF, Rate, Amount सर्वांना सारखी साईज */
+		}
+
+		/* इनपुट बॉक्समधील बाण (Spinners) काढण्यासाठी */
+		input::-webkit-outer-spin-button,
+		input::-webkit-inner-spin-button {
+		    -webkit-appearance: none;
+		    margin: 0;
+		}
+
+		/* माऊस नेल्यावर होणारा बदल */
+		.btn-save-new:hover { background-color: #303f9f; }
+		.btn-report:hover { background-color: #388e3c; }
+		
+		
+		.btn-exit {
+		    background-color: #607d8b; /* गडद करडा (Blue Grey) रंग */
+		    color: white;
+		    padding: 10px 40px;
+		    border: none;
+		    border-radius: 4px;
+		    cursor: pointer;
+		    text-decoration: none;
+		    font-size: 16px;
+		    font-weight: bold;
+		    display: inline-block;
+		    transition: background 0.3s;
+		}
+
+		/* माऊस नेल्यावर होणारा बदल */
+		.btn-exit:hover {
+		    background-color: #455a64;
+		}
+
+		/* मोबाईल स्क्रीनवर बटणे व्यवस्थित दिसण्यासाठी */
+		@media (max-width: 600px) {
+		    div[style*="display: flex"] {
+		        flex-direction: column;
+		        width: 100%;
+		    }
+		    .btn-save-new, .btn-report, .btn-exit {
+		        width: 80%;
+		        text-align: center;
+		    }
+		}
+
+		/* जुनी फिक्स केलेली पोझिशन काढून टाकण्यासाठी हे महत्त्वाचे आहे */
+		.btn-save { position: static !important; transform: none !important; margin: 0 !important; }
+    </style>
+</head>
+
+<body>
+
+<div class="header">दूध भरणा</div>
+
+<div class="filter-panel">
+    पासून: <input type="date" id="fromDate"> 
+    ते: <input type="date" id="toDate"> 
+    कोड नं: <input type="number" id="prodCode" style="width: 60px;" onblur="fetchProducer(this.value)">
+    नाव: <span id="prodName" style="color: blue; min-width: 100px;">---</span>
+    प्रकार: <span id="prodType" style="color: green;">---</span>
+    <button class="btn-load" onclick="generateRows()">भरा</button>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th><th>M Liter</th><th>M Fat</th><th>M Degree</th><th>M S.N.F.</th><th>M Rate</th><th>M Amount</th>
+            </tr>
+        </thead>
+        <tbody id="milkBody">
+            <!-- Rows will be injected here -->
+        </tbody>
+    </table>
+</div>
+
+<div class="footer-summary">
+    <span>सरासरी:</span>
+    <span>एकूण लिटर: <span id="totalLtr">0.00</span></span>
+    <span>एकूण रक्कम: <span id="totalAmt">0.00</span></span>
+</div>
+
+<!-- बटणांसाठी नवीन कंटेनर -->
+<div style="text-align: center; margin: 30px 0; display: flex; justify-content: center; gap: 15px; align-items: center; flex-wrap: wrap;">
+    
+    <!-- १. जतन करा बटण -->
+    <button class="btn-save-new" onclick="saveData()">जतन करा</button>
+    
+    <!-- २. अहवाल पहा बटण -->
+    <a href="/milk-collection/report" class="btn-report">अहवाल पहा</a>
+
+    <!-- ३. बाहेर पडा बटण -->
+    <a href="/" class="btn-exit">बाहेर पडा</a>
+
+</div>
+
+<script>
+// १. उत्पादक शोधणे (utpadak table मधून)
+function fetchProducer(code) {
+    if(!code) return;
+    fetch('/milk-collection/get-producer/' + code)
+        .then(res => {
+            if(!res.ok) throw new Error("सापडला नाही");
+            return res.json();
+        })
+        .then(data => {
+            // लक्ष द्या: HTML मधील ID 'prodName' आहे आणि Java मधील फील्ड 'nav' आहे
+            document.getElementById('prodName').innerText = data.nav; 
+            
+            // HTML मधील ID 'prodType' आहे आणि Java मधील फील्ड 'dudhPrakar' आहे
+            document.getElementById('prodType').innerText = data.dudhPrakar;
+        })
+        .catch(err => {
+            console.error(err);
+            alert("उत्पादक कोड सापडला नाही!");
+            document.getElementById('prodName').innerText = "---";
+            document.getElementById('prodType').innerText = "---";
+        });
+}
+
+// २. 'भरा' बटण दाबल्यावर तारखांची लिस्ट तयार करणे
+function generateRows() {
+    let start = new Date(document.getElementById('fromDate').value);
+    let end = new Date(document.getElementById('toDate').value);
+    let tbody = document.getElementById('milkBody');
+    tbody.innerHTML = "";
+
+    if(isNaN(start)) { alert("तारीख निवडा"); return; }
+
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+		// तारीख DD-MM-YYYY फॉरमॅटमध्ये तयार करणे
+		       let day = String(d.getDate()).padStart(2, '0');
+		       let month = String(d.getMonth() + 1).padStart(2, '0');
+		       let year = d.getFullYear();
+		       let displayDate = day + "-" + month + "-" + year; // उदा. 10-01-2026
+
+		       let row = `<tr class="pink-row">
+		           <td>${displayDate}</td> 
+		           <td><input type="number" class="cell-input ltr" oninput="calculate(this)"></td>
+		           <td><input type="number" class="cell-input fat" oninput="calculate(this)"></td>
+		           <td><input type="number" class="cell-input deg" oninput="calculate(this)"></td>
+		           <td class="snf">0.0</td>
+		           <td class="rate">0.0</td>
+		           <td class="amt">0.0</td>
+		       </tr>`;
+		       tbody.innerHTML += row;
+    }
+}
+
+// ३. ऑटोमॅटिक कॅल्क्युलेशन (इमेज ४ प्रमाणे)
+function calculate(input) {
+    let row = input.closest('tr');
+    let ltr = parseFloat(row.querySelector('.ltr').value) || 0;
+    let fat = parseFloat(row.querySelector('.fat').value) || 0;
+    let deg = parseFloat(row.querySelector('.deg').value) || 0;
+    
+    // १. SNF फॉर्म्युला दुरुस्त करणे
+    // इमेज २ नुसार कॉन्स्टंट ०.७ ऐवजी ०.४ (किंवा ०.३६) वापरावा लागेल
+    let snf = (deg / 4) + (fat * 0.2) + 0.4; 
+    row.querySelector('.snf').innerText = snf.toFixed(1);
+
+    // २. Rate (दर) कॅल्क्युलेशन दुरुस्त करणे
+    // इमेज २ मध्ये ३.२ फॅटला १९.३ दर आहे, म्हणजे साधारण 'फॅट * ६.०' चा हिशोब आहे
+    // तुमच्या पहिल्या इमेजमध्ये तो ९.० होता, म्हणून आकडा मोठा येत होता.
+    let rateFactor = 6.0; 
+    let rate = fat * rateFactor;
+    
+    // जर तुम्हाला अधिक अचूक दर हवा असेल तर (Fat + SNF) वर आधारित फॉर्म्युला वापरा:
+    // let rate = (fat * 4.0) + (snf * 0.8); // हा फक्त एक अंदाज आहे
+
+    row.querySelector('.rate').innerText = rate.toFixed(2);
+
+    // ३. Amount (एकूण रक्कम) = Liter * Rate
+    let amount = ltr * rate;
+    row.querySelector('.amt').innerText = amount.toFixed(2);
+
+    updateTotals();
+}
+
+// ४. एकूण बेरीज
+function updateTotals() {
+    let tLtr = 0; let tAmt = 0;
+    document.querySelectorAll('.ltr').forEach(i => tLtr += parseFloat(i.value) || 0);
+    document.querySelectorAll('.amt').forEach(i => tAmt += parseFloat(i.innerText) || 0);
+    document.getElementById('totalLtr').innerText = tLtr.toFixed(2);
+    document.getElementById('totalAmt').innerText = tAmt.toFixed(2);
+}
+
+// ५. डेटाबेसमध्ये सेव्ह करणे
+function saveData() {
+    let rows = document.querySelectorAll('#milkBody tr');
+    let data = [];
+    let pCode = document.getElementById('prodCode').value;
+    let type = document.getElementById('prodType').innerText;
+
+    if(!pCode || type === "---") { 
+        alert("कृपया आधी उत्पादक कोड टाकून माहिती भरा."); 
+        return; 
+    }
+
+    rows.forEach(r => {
+        let literVal = parseFloat(r.querySelector('.ltr').value) || 0;
+        
+        // फक्त ज्या तारखेला दूध भरले आहे (Liter > 0) त्याच नोंदी जतन करणे
+        if(literVal > 0) {
+            // तारीख DD-MM-YYYY मधून YYYY-MM-DD मध्ये बदलणे (MySQL साठी)
+            let rawDate = r.cells[0].innerText; 
+            let parts = rawDate.split("-");
+            let dbDate = parts[2] + "-" + parts[1] + "-" + parts[0]; 
+
+            data.push({
+                grahakCode: pCode,         // Java मधील 'grahakCode' शी जुळते
+                collectionDate: dbDate,    // Java मधील 'collectionDate'
+                liter: literVal,           // Java मधील 'liter'
+                fat: r.querySelector('.fat').value,
+                degree: r.querySelector('.deg').value,
+                snf: r.querySelector('.snf').innerText,
+                rate: r.querySelector('.rate').innerText,
+                amount: r.querySelector('.amt').innerText,
+                dudhPrakar: type           // Java मधील 'dudhPrakar' शी जुळते
+            });
+        }
+    });
+
+    if(data.length === 0) {
+        alert("भरण्यासाठी कोणतीही माहिती सापडली नाही (Liter रिकामे आहे का तपासा).");
+        return;
+    }
+
+    // Spring Boot API ला डेटा पाठवणे
+    fetch('/milk-collection/save', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    .then(res => {
+        if(res.ok) {
+            alert("डेटा यशस्वीरित्या जतन केला आहे! आता तुम्ही रिपोर्ट पाहू शकता.");
+            // यशस्वीरीत्या सेव्ह झाल्यावर रिपोर्ट पेजवर जाणे
+            window.location.href = "/milk-collection/report"; 
+        } else {
+            alert("डेटा जतन करताना तांत्रिक अडचण आली. कृपया सर्व्हर तपासा.");
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("सर्व्हरशी संपर्क होऊ शकला नाही.");
+    });
+}
+</script>
+</body>
+</html>

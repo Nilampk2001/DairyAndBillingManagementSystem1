@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="mr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>पुरवठादार माहिती</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body { background: #eaf3ff; }
+        .container {
+            background: #fff;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.15);
+        }
+        h3 { color: #003f91; }
+        th {
+            background: #cde3ff;
+            text-align: center;
+            font-size: 14px;
+        }
+        td {
+            font-size: 13px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h3 class="text-center mb-3">पुरवठादार माहिती यादी</h3>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>दिनांक</th>
+                <th>विभाग</th>
+                <th>पुरवठादार कोड</th>
+                <th>पुरवठादार प्रकार</th>
+                <th>पुरवठादार नाव</th>
+                <th>इंग्रजी नाव</th>
+                <th>पत्ता</th>
+                <th>पुरवठादार नं</th>
+                <th>लिटर</th>
+                <th>क्रिया</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="u : ${list}">
+                <td th:text="${u.id}"></td>
+                <td th:text="${u.dinak}"></td>
+                <td th:text="${u.vibhag}"></td>
+                <td th:text="${u.supplierCode}"></td>
+                <td th:text="${u.supplierPrakar}"></td>
+                <td th:text="${u.nav}"></td>
+                <td th:text="${u.englishNav}"></td>
+                <td th:text="${u.patta}"></td>
+                <td th:text="${u.supplierNo}"></td>
+                <td th:text="${u.liter}"></td>
+
+                <td class="text-center">
+                    <a th:href="@{/supplier/edit/{id}(id=${u.id})}"
+                       class="btn btn-sm btn-warning">बदल</a>
+
+                    <a th:href="@{/supplier/delete/{id}(id=${u.id})}"
+                       onclick="return confirm('खरोखर हटवायचे आहे का?')"
+                       class="btn btn-sm btn-danger">हटवा</a>
+                </td>
+            </tr>
+            </tbody>
+
+        </table>
+    </div>
+
+    <div class="text-center mt-3">
+        <a href="/supplier-form" class="btn btn-primary">नवीन पुरवठादार जोडा</a>
+        <a href="/" class="btn btn-danger text-white">बाहेर पडा</a>
+    </div>
+
+</div>
+
+</body>
+</html>

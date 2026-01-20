@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>खाद्याची नोंद</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #e9e9e9;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        /* मुख्य विंडो कंटेनर */
+        .window-container {
+            width: 700px; 
+            margin: 50px auto;
+            border: 2px solid #0055aa;
+            background: #f0f0f0;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease; /* स्मूथ इफेक्टसाठी */
+        }
+
+        /* --- Maximize आणि Minimize साठी लागणारे CSS --- */
+        .maximized {
+            width: 100% !important;
+            height: 100vh !important;
+            margin: 0 !important;
+            top: 0 !important;
+            left: 0 !important;
+            position: fixed !important;
+            z-index: 9999;
+        }
+
+        .minimized .table-container, .minimized .status-bar {
+            display: none !important;
+        }
+        /* ------------------------------------------- */
+
+        /* टायटल बार */
+        .title-bar {
+            background: linear-gradient(to right, #0044cc, #66a3ff);
+            color: white;
+            padding: 10px 15px; 
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .title-left { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: bold; }
+        .title-right { display: flex; gap: 5px; }
+
+        .header-icon { width: 30px; height: 30px; background: #fff; border-radius: 3px; }
+
+        .win-btn {
+            width: 25px; height: 25px; background: #e0e0e0; border: 1px solid #777;
+            text-align: center; font-size: 16px; cursor: pointer; line-height: 22px; color: black;
+            font-weight: bold;
+        }
+        .win-btn:hover { background: #ccc; }
+        .btn-close:hover { background: #ff4444; color: white; }
+
+        /* टेबल कंटेनर */
+        .table-container {
+            padding: 20px; margin: 10px; background: #fff; border: 1px solid #ccc;
+            min-height: 200px; max-height: 400px; overflow-y: auto;
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 15px; }
+        th { background: #d9edf7; color: #333; border: 1px solid #999; padding: 12px; }
+        td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+        
+        tr:hover { background-color: #f5faff; }
+
+        /* क्रियेसाठी लिंक्स */
+        .edit-link { color: #0055aa; font-weight: bold; text-decoration: none; margin-right: 10px; }
+        .delete-link { color: #cc0000; font-weight: bold; text-decoration: none; }
+
+        /* स्टेटस बार */
+        .status-bar {
+            background: #ddd; padding: 8px 15px; border-top: 1px solid #999;
+            font-size: 13px; color: #333; display: flex; justify-content: space-between;
+        }
+
+        .back-btn {
+            text-decoration: none; color: #333; background: #f0f0f0; border: 1px solid #777;
+            padding: 2px 10px; font-size: 12px; font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- लक्ष द्या: येथे id="myWindow" जोडला आहे -->
+    <div id="myWindow" class="window-container">
+        <!-- १. टायटल बार -->
+        <div class="title-bar">
+            <div class="title-left">
+                <img src="https://cdn-icons-png.flaticon.com/512/3050/3050231.png" class="header-icon"> 
+                खाद्याची नोंद
+            </div>
+            <div class="title-right">
+                <!-- Minimize Button -->
+                <div class="win-btn" onclick="toggleMinimize()"> _ </div>
+                <!-- Maximize Button -->
+                <div class="win-btn" onclick="toggleMaximize()"> □ </div>
+                <!-- Close Button -->
+                <div class="win-btn btn-close" onclick="window.location.href='/feed/registration'"> X </div>
+                <img src="https://cdn-icons-png.flaticon.com/512/3050/3050231.png" class="header-icon" style="margin-left: 5px;">
+            </div>
+        </div>
+
+        <!-- २. डेटा टेबल -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>कोड</th>
+                        <th>वस्तूचे नाव</th>
+                        <th>दर</th>
+                        <th>क्रिया (Actions)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${feeds.empty}">
+                        <td colspan="4">कोणतीही नोंद सापडली नाही.</td>
+                    </tr>
+                    <tr th:each="f : ${feeds}">
+                        <td th:text="${f.feedCode}"></td>
+                        <td th:text="${f.itemName}"></td>
+                        <td th:text="${f.rate}"></td>
+                        <td>
+                            <a th:href="@{'/feed/edit/' + ${f.id}}" class="edit-link">बदल करा /</a>
+                            <a th:href="@{'/feed/delete/' + ${f.id}}" class="delete-link" 
+                               onclick="return confirm('तुम्ही खात्रीने ही नोंद हटवू इच्छिता का?')">काढून टाका</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ३. स्टेटस बार -->
+        <div class="status-bar">
+            <span>एकूण नोंदी: <span th:text="${feeds != null ? feeds.size() : 0}">0</span></span>
+            <a href="/feed/registration" class="back-btn">मागे जा (Back)</a>
+        </div>
+    </div>
+
+    <script>
+        // Maximize Function
+        function toggleMaximize() {
+            var win = document.getElementById("myWindow");
+            win.classList.toggle("maximized");
+        }
+
+        // Minimize Function
+        function toggleMinimize() {
+            var win = document.getElementById("myWindow");
+            win.classList.toggle("minimized");
+        }
+    </script>
+
+</body>
+</html>
+```

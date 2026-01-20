@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <title>शेतकरी नोंदणी</title>
+    <style>
+        body {
+            font-family: "Noto Sans Devanagari", Arial, sans-serif;
+            background-color: #f2f2f2;
+            padding: 20px;
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        form {
+            background: #fff;
+            max-width: 500px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin: 10px 0 5px;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background: #2980b9;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #21618c;
+        }
+        table {
+            margin: 20px auto;
+            border-collapse: collapse;
+            width: 90%;
+        }
+        table, th, td {
+            border: 1px solid #bbb;
+        }
+        th, td {
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background: #eee;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>👨‍🌾 शेतकरी नोंदणी</h2>
+
+    <form action="/farmer/add" method="post">
+        <label>शेतकरी नाव:</label>
+        <input type="text" name="name" placeholder="उदा. राम पाटील" required>
+
+        <label>मोबाईल क्रमांक:</label>
+        <input type="text" name="phone" placeholder="उदा. ९८२३०xxxxx">
+
+        <button type="submit">नोंदणी करा</button>
+    </form>
+
+    <h3 style="text-align:center; margin-top:30px;">नोंदणीकृत शेतकरी यादी</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>क्रमांक</th>
+                <th>शेतकरी नाव</th>
+                <th>मोबाईल क्रमांक</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Backend मधून डेटा Populate होईल -->
+            <tr>
+                <td>1</td>
+                <td>राम पाटील</td>
+                <td>९८२३०xxxxx</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>सीमा शिंदे</td>
+                <td>९९७००xxxxx</td>
+            </tr>
+        </tbody>
+    </table>
+
+</body>
+</html>

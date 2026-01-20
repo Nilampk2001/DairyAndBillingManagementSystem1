@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>पुरवठादार माहिती</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+        body{
+            background:#eaf3ff;
+        }
+
+        .supplier-box{
+            max-width: 780px;
+            margin-top: 20px;
+            padding: 15px 18px;
+            background: #f8fbff;
+            border-radius: 6px;
+            box-shadow: 0 0 6px rgba(0,0,0,0.15);
+        }
+
+        .form-control, .form-select{
+            height: 32px;
+            font-size: 14px;
+            padding: 4px 8px;
+        }
+
+        .section-title{
+            background:#dbe9ff;
+            padding:4px 8px;
+            font-weight:600;
+            font-size:14px;
+            border-radius:4px;
+            margin-bottom:6px;
+        }
+    </style>
+</head>
+<body>
+	<div class="container supplier-box">
+	<h4 class="text-center">Supplier माहिती</h4>
+
+	<form th:action="@{/supplier-save}" th:object="${supplier}" method="post">
+		<input type="hidden" th:field="*{id}">
+
+
+	    <!-- ROW 1 -->
+		<div class="row mb-2 align-items-center">
+		    
+		    <!-- दिनांक -->
+		    <div class="col-md-2">
+		        <label class="form-label mb-0">दिनांक</label>
+		    </div>
+		    <div class="col-md-3">
+		        <input type="date"
+		               class="form-control form-control-sm"
+		               th:field="*{dinak}">
+		    </div>
+
+		    <!-- विभाग -->
+		    <div class="col-md-2">
+		        <label class="form-label mb-0">विभाग</label>
+		    </div>
+		    <div class="col-md-3">
+		        <select class="form-control form-control-sm"
+		                th:field="*{vibhag}">
+		            <option value="">निवडा</option>
+		            <option value="A">मुख्य</option>
+		            
+		        </select>
+		    </div>
+
+		</div>
+
+		<div class="row mb-2 align-items-center">
+
+		    <div class="col-md-2">
+		        <label class="form-label mb-0">पुरवठादार कोड</label>
+		    </div>
+		    <div class="col-md-3">
+		        <input type="text"
+		               class="form-control form-control-sm"
+		               th:field="*{supplierCode}">
+		    </div>
+
+		    <div class="col-md-2">
+		        <label class="form-label mb-0">पुरवठादार प्रकार </label>
+		    </div>
+		    <div class="col-md-3">
+		        <select class="form-control form-control-sm"
+		                th:field="*{supplierPrakar}">
+						<option value=""></option>
+		            <option value="">रिटेल</option>
+		            <option value="गाय">संघ</option>
+		            <option value="म्हैस">बंद</option>
+		        </select>
+		    </div>
+
+		</div>
+
+
+	    <hr>
+	    <h6>वैयक्तिक माहिती</h6>
+
+	    <div class="mb-2">
+	        <label>नाव</label>
+	        <input type="text" th:field="*{nav}" class="form-control"/>
+	    </div>
+
+	    <div class="mb-2">
+	        <label>इंग्रजी नाव</label>
+	        <input type="text" th:field="*{englishNav}" class="form-control"/>
+	    </div>
+
+	    <div class="mb-2">
+	        <label>पत्ता</label>
+	        <input type="text" th:field="*{patta}" class="form-control"/>
+	    </div>
+
+	    <div class="mb-2">
+	        <label>पुरवठादार नं</label>
+	        <input type="text" th:field="*{supplierNo}" class="form-control"/>
+	    </div>
+
+	    <div class="mb-2">
+	        <label>लिटर</label>
+	        <input type="number" step="0.01"
+	               th:field="*{liter}" class="form-control"/>
+	    </div>
+
+		<div class="d-flex justify-content-between mt-3">
+
+		        <button type="submit" class="btn btn-success">जतन करा</button>
+
+				<button type="button" class="btn btn-success" onclick="window.location.href='/supplier-list'">पुसून टाका</button>
+
+
+		        <a href="/supplier-list" class="btn btn-primary">बदल करा</a>
+
+		        <a href="/supplier-list" class="btn btn-info text-white">नोंदी दाखवा</a>
+				
+
+		        <a href="/" class="btn btn-danger text-white">बाहेर पडा</a>
+
+		    </div>
+
+	</form>
+	</div>
+
+</body>
+</html>

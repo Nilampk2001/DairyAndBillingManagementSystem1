@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="mr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>उत्पादक नोंदणी</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Mukta', sans-serif; font-size: 14px; }
+        
+        .main-card {
+            max-width: 900px;
+            margin: 15px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid #dee2e6;
+        }
+
+        .card-header-custom {
+            background: #0d6efd;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header-custom h5 { margin: 0; font-size: 18px; font-weight: 700; }
+
+        .form-body { padding: 15px 25px; }
+
+        .section-tag {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0d6efd;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 12px;
+            padding-bottom: 3px;
+            text-transform: uppercase;
+        }
+
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 2px;
+            font-size: 13px;
+            color: #444;
+        }
+
+        .form-control-sm, .form-select-sm {
+            border-radius: 4px;
+            border: 1px solid #ced4da;
+        }
+
+        .row.g-2 { margin-bottom: 8px; }
+
+        /* बटण सेक्शन */
+        .btn-container {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+        }
+
+        .btn-sm { padding: 5px 12px; font-weight: 600; font-size: 13px; }
+        
+        hr { margin: 12px 0; opacity: 0.1; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="main-card">
+        <div class="card-header-custom">
+            <h5><i class="fas fa-user-plus me-2"></i> दूध उत्पादक नोंदणी</h5>
+            <span class="badge bg-white text-primary">Dairy ERP</span>
+        </div>
+
+        <div class="form-body">
+            <form th:action="@{/utpadak-save}" th:object="${utpadak}" method="post">
+                
+                <!-- विभाग १ -->
+                <div class="section-tag">१. उत्पादकाची प्राथमिक माहिती</div>
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <label class="form-label">दिनांक</label>
+                        <input type="date" class="form-control form-control-sm" th:field="*{dinank}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">विभाग</label>
+                        <select class="form-select form-select-sm" th:field="*{vibhag}">
+                            <option value="">निवडा</option>
+                            <option value="A">मुख्य विभाग</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">ग्राहक कोड</label>
+                        <input type="text" class="form-control form-control-sm" th:field="*{grahakCode}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">दूधाचा प्रकार</label>
+                        <select class="form-select form-select-sm" th:field="*{dudhPrakar}">
+                            <option value="गाय">गाय</option>
+                            <option value="म्हैस">म्हैस</option>
+                            <option value="दोन्ही">गाय/म्हैस</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- विभाग २ -->
+                <div class="section-tag mt-2">२. वैयक्तिक व पत्ता माहिती</div>
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label">उत्पादकाचे नाव</label>
+                        <input type="text" class="form-control form-control-sm" th:field="*{nav}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">इंग्रजी नाव</label>
+                        <input type="text" class="form-control form-control-sm" th:field="*{englishNav}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">पत्ता</label>
+                        <input type="text" class="form-control form-control-sm" th:field="*{patta}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">गाव</label>
+                        <input type="text" class="form-control form-control-sm" th:field="*{gav}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">तालुका</label>
+                        <input type="text" class="form-control form-control-sm" th:field="*{taluka}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">जिल्हा</label>
+                        <input type="text" class="form-control form-control-sm" th:field="*{jilha}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">उत्पादक नं.</label>
+                        <input type="text" class="form-control form-control-sm" th:field="*{utpadakNo}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">फिक्स दर</label>
+                        <input type="number" step="0.01" class="form-control form-control-sm" th:field="*{fixDar}">
+                    </div>
+                </div>
+
+                <!-- विभाग ३ -->
+                <div class="section-tag mt-2">३. बँक खाते माहिती</div>
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <label class="form-label">बँकेचे नाव</label>
+                        <input type="text" class="form-control form-control-sm" th:field="*{bankName}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">IFSC कोड</label>
+                        <input type="text" class="form-control form-control-sm" th:field="*{ifsc}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">खाते क्रमांक</label>
+                        <input type="text" class="form-control form-control-sm" th:field="*{accountNo}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">शाखा</label>
+                        <input type="text" class="form-control form-control-sm" th:field="*{branch}">
+                    </div>
+                </div>
+
+                <!-- बटणे -->
+                <div class="btn-container">
+                    <button type="submit" class="btn btn-success btn-sm">
+                        <i class="fas fa-save me-1"></i> जतन
+                    </button>
+                    <button type="reset" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-eraser me-1"></i> पुसून टाका
+                    </button>
+                    <a th:href="@{/utpadak-list}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-edit me-1"></i> बदल
+                    </a>
+                    <a th:href="@{/utpadak-list}" class="btn btn-info text-white btn-sm">
+                        <i class="fas fa-list me-1"></i> नोंदी
+                    </a>
+                    <a href="/" class="btn btn-danger btn-sm">
+                        <i class="fas fa-times me-1"></i> बाहेर
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

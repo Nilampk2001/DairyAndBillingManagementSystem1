@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Milk Collection Form - Live Update</title>
+    <style>
+        :root { --win-bg: #d4d0c8; --border-light: #ffffff; --border-dark: #808080; }
+        body { background: url('https://images.unsplash.com/photo-1546445317-29f4545e9d53?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80') no-repeat center center fixed; background-size: cover; font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .window { width: 1050px; background-color: var(--win-bg); border: 2px solid; border-color: var(--border-light) var(--border-dark) var(--border-dark) var(--border-light); box-shadow: 2px 2px 10px rgba(0,0,0,0.5); padding: 2px; }
+        .title-bar { background: linear-gradient(90deg, #000080, #1084d0); color: white; padding: 3px 6px; display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; }
+        .main-title { color: #a00000; font-size: 22px; font-weight: bold; text-align: center; margin: 10px 0; }
+        
+        /* Summary Box */
+        .summary-box { background: white; border: 2px inset var(--border-light); margin: 5px 10px; display: grid; grid-template-columns: 1fr 1fr 1.3fr; font-size: 11.5px; padding: 5px; }
+        .summary-col { padding: 0 10px; border-right: 1px solid #ccc; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 2px; height: 16px; }
+        .val-red { color: red; font-weight: bold; width: 45px; text-align: right; }
+        
+        /* View Switching */
+        .hidden { display: none !important; }
+        .view-container { min-height: 350px; }
+
+        .form-body { display: flex; padding: 10px; gap: 10px; }
+        .left-panel { width: 68%; }
+        .right-panel { width: 32%; }
+        .section-box { border: 1px solid var(--border-dark); padding: 12px 8px 8px 8px; margin-bottom: 15px; position: relative; }
+        .section-label { position: absolute; top: -10px; left: 10px; background: var(--win-bg); padding: 0 5px; font-size: 12px; font-weight: bold; }
+        
+        input[type="text"], select { border: 2px inset var(--border-light); background: white; font-size: 12px; padding: 2px; }
+        .num-input { width: 50px !important; text-align: right; font-size: 10px !important; font-weight: bold; height: 18px; padding: 1px !important; }
+        
+        .total-amount-display { border: 2px inset white; background: white; height: 70px; width: 160px; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-left: auto; }
+        .total-amount-display span { font-size: 12px; color: blue; font-weight: bold; }
+        .total-amount-display input { border: none; width: 140px; text-align: center; font-size: 24px; font-weight: bold; color: blue; outline: none; background: transparent; }
+
+        /* Table Records */
+        .records-container { margin: 10px; background: white; border: 2px inset var(--border-light); height: 330px; overflow-y: auto; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .data-table th { background: #eee; border: 1px solid var(--border-dark); padding: 4px; position: sticky; top: 0; color: black; }
+        .data-table td { border: 1px solid #ccc; padding: 3px; color: black; text-align: center; }
+
+        .button-panel { display: flex; justify-content: center; gap: 5px; padding: 10px; background: var(--win-bg); border-top: 1px solid var(--border-dark); }
+        button { padding: 4px 12px; background: var(--win-bg); border: 2px solid; border-color: var(--border-light) var(--border-dark) var(--border-dark) var(--border-light); font-size: 12px; cursor: pointer; }
+        .status-bar { background: var(--win-bg); border-top: 1px solid var(--border-dark); padding: 2px 10px; font-size: 11px; color: #000; }
+    </style>
+</head>
+<body>
+
+<div class="window">
+    <div class="title-bar">
+        <div>Milk Collection Form - DOS System</div>
+        <div>[ _ ] [ 🗖 ] [ X ]</div>
+    </div>
+
+	<div class="header-section">
+	       <div class="main-title">सकाळ दुध संकलन</div>
+	       <div style="font-size:12px;">पावती क्रमांक : <span style="color:red">0</span></div>
+	   </div>
+	   
+	   <!-- Summary Box - ही माहिती इनपुटनुसार बदलेल -->
+	      <div class="summary-box">
+	          <div class="summary-col">
+	              <strong>संपूर्ण</strong>
+	              <div class="summary-row"><span>म्हशीचे संकलन</span><span id="totalBuff" class="val-red">0.00</span></div>
+	              <div class="summary-row"><span>गायीचे संकलन</span><span id="totalCow" class="val-red">0.00</span></div>
+	              <div class="summary-row"><span>सरासरी फॅट म्हैस</span><span id="avgFatBuff" class="val-red">0.0</span></div>
+	              <div class="summary-row"><span>सरासरी फॅट गाय</span><span id="avgFatCow" class="val-red">0.0</span></div>
+	          </div>
+	          <div class="summary-col">
+	              <div style="height:15px"></div>
+	              <div class="summary-row"><span>विक्रेता म्हैस</span><span class="val-red">0</span></div>
+	              <div class="summary-row"><span>विक्रेता गाय</span><span class="val-red">0</span></div>
+	              <div class="summary-row"><span>एस.एन.एफ म्हैस</span><span id="avgSnfBuff" class="val-red">0.0</span></div>
+	              <div class="summary-row"><span>एस.एन.एफ गाय</span><span id="avgSnfCow" class="val-red">0.0</span></div>
+	          </div>
+	          <div class="summary-col">
+	              <strong>शिफ्ट</strong>
+	              <div class="summary-row"><span>म्हशीचे संकलन</span><span id="shiftBuff" class="val-red">0.00</span></div>
+	              <div class="summary-row"><span>गायीचे संकलन</span><span id="shiftCow" class="val-red">0.00</span></div>
+	              <div class="summary-row"><span>स.फॅट म्हैस</span><span id="shiftFatBuff" class="val-red">0.0</span> <span style="margin-left:5px;">SNF</span><span id="shiftSnfBuff" class="val-red">0.0</span></div>
+	              <div class="summary-row"><span>स.फॅट गाय</span><span id="shiftFatCow" class="val-red">0.0</span> <span style="margin-left:5px;">SNF</span><span id="shiftSnfCow" class="val-red">0.0</span></div>
+	          </div>
+	      </div>
+
+
+    <div class="view-container">
+        <!-- VIEW 1: Input Form -->
+        <div id="formView">
+            <form id="milkForm" th:action="@{/milk/save}" th:object="${milkEntry}" method="post">
+                <div class="form-body">
+                    <div class="left-panel">
+                        <div class="control-group">
+                            <label>विभाग:</label>
+                            <select th:field="*{department}" style="width:80px;"><option value="मुख्य">मुख्य</option></select>
+                            <label style="margin-left:10px;"><input type="radio" th:field="*{shift}" value="S"> सकाळ</label>
+                            <label><input type="radio" th:field="*{shift}" value="E"> संध्याकाळ</label>
+                            <label style="margin-left:10px;">दिनांक:</label><input type="text" th:field="*{collectionDate}" style="width:90px;">
+                        </div>
+
+                        <div class="section-box">
+                            <span class="section-label">ग्राहकाची माहिती</span>
+                            <div class="control-group">
+                                <label>कोड:</label><input type="text" th:field="*{customerCode}" style="width:60px;">
+                                <label>नाव:</label><input type="text" th:field="*{customerName}" style="width:230px;">
+                            </div>
+                        </div>
+
+                        <div class="section-box">
+                            <span class="section-label">दुध माहिती</span>
+                            <div class="control-group">
+                                <label><input type="radio" name="milkType" value="Cow" id="typeCow" checked onchange="updateLive()"> गाय</label>
+                                <label><input type="radio" name="milkType" value="Buff" id="typeBuff" onchange="updateLive()"> म्हैस</label>
+                            </div>
+                            
+                            <div style="display:flex; align-items: flex-start; gap:10px;">
+                                <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;">
+                                    <div>लिटर<br><input type="text" id="liters" th:field="*{liters}" class="num-input" oninput="updateLive()"></div>
+                                    <div>फॅट<br><input type="text" id="fat" th:field="*{fat}" class="num-input" oninput="updateLive()"></div>
+                                    <div>डिग्री<br><input type="text" id="degree" th:field="*{degree}" class="num-input" oninput="updateLive()"></div>
+                                    <div>एस.एन.एफ<br><input type="text" id="snf" th:field="*{snf}" class="num-input" readonly style="background:#eee;"></div>
+                                    <div>दर<br><input type="text" id="rate" th:field="*{rate}" class="num-input" readonly style="background:#eee;"></div>
+                                    <div>कपात<br><input type="text" class="num-input"></div>
+                                </div>
+                                
+                                <div class="total-amount-display">
+                                    <span>पुर्ण रक्कम</span>
+                                    <input type="text" id="totalAmount" th:field="*{totalAmount}" readonly>
+                                </div>
+                            </div>
+                        </div>
+						<div class="section-box">
+						                    <span class="section-label">मागील नोंद</span>
+						                    <div class="previous-record">
+						                        <span>दुध : <span style="color:red">0.0</span></span>
+						                        <span>फॅट : <span style="color:red">0.0</span></span>
+						                        <span>एस.एन.एफ : <span style="color:red">0.0</span></span>
+						                        <span>दर : <span style="color:red">0.0</span></span>
+						                    </div>
+						                </div>
+                    </div>
+                    <div class="right-panel">
+                        <div class="display-area"></div>
+                    </div>
+                </div>
+                <div class="button-panel">
+                    <button type="submit">१ जतन करा</button>
+                    <button type="button" onclick="window.location.reload()">२ पुसून टाका</button>
+                    <button type="button" id="toggleBtn" onclick="toggleView()">४ नोंदी दाखवा</button>
+                    <button type="button" th:onclick="|window.location.href='/milk/exit'|">५ बाहेर पडा</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- VIEW 2: Records Table -->
+        <div id="recordsView" class="hidden">
+            <div class="records-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>कोड</th><th>नाव</th><th>लिटर</th><th>फॅट</th><th>SNF</th><th>दर</th><th>रक्कम</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="col : ${collections}">
+                            <td th:text="${col.customerCode}"></td>
+                            <td th:text="${col.customerName}"></td>
+                            <td th:text="${col.liters}"></td>
+                            <td th:text="${col.fat}"></td>
+                            <td th:text="${col.snf}"></td>
+                            <td th:text="${col.rate}"></td>
+                            <td th:text="${col.totalAmount}"></td>
+							<td>
+							                <!-- Edit Button -->
+							                <a th:href="@{/milk/edit/{id}(id=${col.id})}" 
+							                   style="color: blue; text-decoration: none; font-weight: bold; margin-right: 10px;">✎ Edit</a>
+							                
+							                <!-- Delete Button -->
+							                <a th:href="@{/milk/delete/{id}(id=${col.id})}" 
+							                   style="color: red; text-decoration: none; font-weight: bold;"
+							                   onclick="return confirm('तुम्हाला ही नोंद खरोखर डिलीट करायची आहे का?')">❌ Delete</a>
+							            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="button-panel">
+                <button type="button" onclick="toggleView()">४ फॉर्म वर जा</button>
+            </div>
+        </div>
+		
+    </div>
+
+    <div class="status-bar">
+        स्थिती : <span id="statusTxt">माहिती भरण्यासाठी तयार.</span>
+    </div>
+</div>
+
+<script>
+    function updateLive() {
+        let liters = parseFloat(document.getElementById('liters').value) || 0;
+        let fat = parseFloat(document.getElementById('fat').value) || 0;
+        let degree = parseFloat(document.getElementById('degree').value) || 0;
+        let isCow = document.getElementById('typeCow').checked;
+
+        // SNF Formula: (Degree/4) + (Fat * 0.21) + 0.36
+        let snf = (degree / 4) + (fat * 0.21) + 0.36;
+        document.getElementById('snf').value = snf.toFixed(1);
+
+        // Rate Logic: Fat * 7 (Example)
+        let rate = isCow ? (fat * 7.5) : (fat * 9.0); 
+        document.getElementById('rate').value = rate.toFixed(2);
+
+        let total = liters * rate;
+        document.getElementById('totalAmount').value = total.toFixed(1);
+
+        // Summary Update
+        if (isCow) {
+            document.getElementById('shiftCow').innerText = liters.toFixed(2);
+            document.getElementById('shiftSnfCow').innerText = snf.toFixed(1);
+        }
+    }
+
+    function toggleView() {
+        const form = document.getElementById('formView');
+        const records = document.getElementById('recordsView');
+        const status = document.getElementById('statusTxt');
+
+        form.classList.toggle('hidden');
+        records.classList.toggle('hidden');
+        
+        status.innerText = records.classList.contains('hidden') ? "माहिती भरण्यासाठी तयार." : "नोंदी पाहण्यासाठी टेबल स्क्रोल करा.";
+    }
+</script>
+</body>
+</html>

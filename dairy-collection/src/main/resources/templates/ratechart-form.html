@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="mr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>संकलन दरपत्रक टप्प्यानुसार</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            background: url('/images/cows-bg.jpg') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Noto Sans Devanagari', sans-serif;
+        }
+        .form-box {
+            background: #fff;
+            border: 1px solid #999;
+            border-radius: 6px;
+            width: 560px; /* 👈 ही ओळ बदलली (पूर्वी 400 होती) */
+            margin: 100px auto;
+            padding: 25px 40px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.4);
+        }
+        h5 {
+            background-color: #ffcccc;
+            text-align: center;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .form-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .form-row label {
+            min-width: 70px;
+        }
+        .form-row input, select {
+            text-align: center;
+            height: 34px;
+            font-size: 1rem;
+        }
+        .fat-section, .snf-section {
+            margin-top: 10px;
+        }
+        .heading-row {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+        .input-row {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 10px;
+        }
+        .input-row input {
+            width: 70px;
+            text-align: center;
+        }
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="form-box">
+    <h5>संकलन दरपत्रक टप्प्यानुसार</h5>
+
+		<form th:action="@{/ratechart/save}" th:object="${rateChart}" method="post">
+
+
+        <!-- विभाग निवडा -->
+        <div class="form-row">
+            <label>विभाग निवडा:</label>
+            <select th:field="*{vibhag}" class="form-select" style="width:150px;">
+                <option value="">-- निवडा --</option>
+                <option value="मुख्य">मुख्य</option>
+            </select>
+        </div>
+
+        <!-- गाय / म्हैस -->
+		<div class="form-row justify-content-center text-center">
+		    
+		    <div>
+		        <input type="radio" th:field="*{prakar}" value="गाय"> गाय
+		        <input type="radio" th:field="*{prakar}" value="म्हैस" class="ms-3"> म्हैस
+		    </div>
+		</div>
+
+        <!-- फॅट विभाग -->
+		<!-- फॅट विभाग -->
+		<div class="d-flex align-items-center mb-3" style="gap: 8px;">
+		    <label class="fw-bold">फॅट</label>
+		    <input type="text" class="form-control" th:field="*{fatFrom}" style="width: 80px;">
+		    
+		    <label>ते</label>
+		    <input type="text" class="form-control" th:field="*{fatTo}" style="width: 80px;">
+		    
+		    <label>फरक</label>
+		    <input type="text" class="form-control" th:field="*{fatDiff}" style="width: 80px;">
+		    
+		    <label>रुपयात</label>
+		</div>
+
+		<!-- एस.एन.एफ विभाग -->
+		<div class="d-flex align-items-center mb-3" style="gap: 8px;">
+		    <label class="fw-bold">एस.एन.एफ</label>
+		    <input type="text" class="form-control" th:field="*{snfFrom}" style="width: 80px;">
+
+		    <label>ते</label>
+		    <input type="text" class="form-control" th:field="*{snfTo}" style="width: 80px;">
+
+		    <label>फरक</label>
+		    <input type="text" class="form-control" th:field="*{snfDiff}" style="width: 80px;">
+
+		    <label>रुपयात</label>
+		</div>
+
+
+
+        <!-- दूध दर -->
+		<div class="form-row justify-content-center text-center">
+		    <label class="me-3">दूध दर:</label>
+		    <input type="number" step="0.1" th:field="*{milkRate}" class="form-control" style="width:100px; display:inline-block;">
+		</div>
+        <!-- बटणे -->
+        <div class="btn-group">
+			<button type="button" class="btn btn-success" onclick="confirmAndSubmit()">दर भरा</button>
+
+            <a href="/home" class="btn btn-danger">बाहेर पडा</a>
+            <a href="/ratechart/form" class="btn btn-primary">नवीन दरपत्रक भरा</a>
+        </div>
+
+    </form>
+</div>
+
+
+<script>
+function confirmAndSubmit() {
+	const confirmSave = confirm("Milk Producer Rate Chart Fill Up For Given Steps Completed Successfully. Save data?");
+    if (confirmSave) {
+        // ✅ OK दाबल्यास form submit करा
+        document.querySelector("form").submit();
+    } else {
+        // ❌ Cancel केल्यास काही करू नका
+        alert("डेटा सेव्ह रद्द करण्यात आला.");
+    }
+}
+</script>
+
+
+
+</body>
+</html>

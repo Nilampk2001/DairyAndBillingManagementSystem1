@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="mr" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>दूध उत्पादकांची यादी</title>
+
+<style>
+body{
+    margin:0;
+    padding:0;
+    height:100vh;
+    background: url('/images/cow.jpg') no-repeat center center fixed;
+    background-size: cover;
+    font-family: Arial, sans-serif;
+}
+
+.popup{
+    width:360px;
+    background:#f8f8f8;
+    border:1px solid #999;
+    border-radius:4px;
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    box-shadow:0 0 10px rgba(0,0,0,0.4);
+}
+
+.popup-header{
+    background:#f2dede;
+    padding:5px 8px;
+    border-bottom:1px solid #999;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.title{
+    font-size:14px;
+    font-weight:bold;
+}
+
+.window-buttons span{
+    width:18px;
+    height:18px;
+    line-height:16px;
+    text-align:center;
+    border:1px solid #666;
+    font-size:12px;
+    cursor:pointer;
+    background:#e6e6e6;
+    margin-left:3px;
+}
+
+.window-buttons .close{
+    background:#d9534f;
+    color:white;
+    border-color:#b52b27;
+}
+
+.popup-body{
+    padding:20px;
+    font-size:14px;
+}
+
+.popup-body label{
+    display:block;
+    margin-bottom:8px;
+}
+
+select{
+    width:100%;
+    padding:5px;
+    margin-top:5px;
+}
+
+button{
+    margin-top:15px;
+    padding:6px 20px;
+    background:#e6e6e6;
+    border:1px solid #666;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="popup" id="popup">
+
+    <div class="popup-header">
+        <span class="title">दूध उत्पादकांची यादी</span>
+
+        <div class="window-buttons">
+            <span id="minimize">–</span>
+            <span id="maximize">+</span>
+            <span class="close" id="close">X</span>
+        </div>
+    </div>
+
+    <div class="popup-body" id="popupBody">
+        <form method="post" th:action="@{/supplier-result}">
+
+            <label>
+                <input type="radio" name="option" value="all" checked>
+                सर्व उत्पादक
+            </label>
+
+            <label>
+                <input type="radio" name="option" value="type">
+                विभागनुसार
+            </label>
+
+            <select name="supplierPrakar">
+                <option value="">-- निवडा --</option>
+                <option value="रिटेल">रिटेल</option>
+                <option value="संघ">संघ</option>
+                <option value="बंद">बंद</option>
+            </select>
+
+            <div style="text-align:center;">
+                <button type="submit">यादी दाखवा</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+const popup = document.getElementById("popup");
+const popupBody = document.getElementById("popupBody");
+
+let isMaximized = false;
+
+
+/* Close */
+document.getElementById("close").onclick = () => {
+    window.location.href = "/";   // main page
+};
+
+
+/* Minimize */
+document.getElementById("minimize").onclick = () => {
+    popupBody.style.display =
+        popupBody.style.display === "none" ? "block" : "none";
+};
+
+/* Maximize */
+document.getElementById("maximize").onclick = () => {
+    if (!isMaximized) {
+        popup.style.width = "70%";
+        popup.style.height = "70%";
+        popup.style.top = "50%";
+        popup.style.left = "50%";
+        popupBody.style.height = "calc(100% - 35px)";
+        popupBody.style.overflow = "auto";
+        isMaximized = true;
+    } else {
+        popup.style.width = "360px";
+        popup.style.height = "auto";
+        popupBody.style.height = "auto";
+        isMaximized = false;
+    }
+};
+</script>
+
+</body>
+</html>
